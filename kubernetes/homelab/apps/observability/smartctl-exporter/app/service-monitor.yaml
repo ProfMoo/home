@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/servicemonitor_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: smartctl-exporter
+spec:
+  serviceDiscoveryRole: EndpointSlice
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: host-exporter
+      app.kubernetes.io/name: smartctl-exporter
+  targetLabels:
+    - proxmox_node
+  endpoints:
+    - port: metrics
+      interval: 1m
+      scrapeTimeout: 30s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_service_label_proxmox_node]
+          targetLabel: instance
