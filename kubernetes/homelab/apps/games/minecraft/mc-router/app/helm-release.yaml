@@ -12,7 +12,7 @@ spec:
   values:
     image:
       repository: ghcr.io/itzg/mc-router
-      tag: 1.56.5@sha256:e2f002006d617b2df898c9beec963baa212c685aae1df83de5a13ebf5b5966c9
+      tag: 1.57.2@sha256:0e9817c1692885896ba1db51dbfc8f99d566644a2fbe69ccdde43c5c4108c7c8
       pullPolicy: IfNotPresent
     services:
       minecraft:
