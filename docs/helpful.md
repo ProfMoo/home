@@ -15,6 +15,7 @@ kubectl create job example-job --from=cronjob/example-cronjob
 Create and attach to networking debug container:
 
 ```bash
+# If you need this for `ssh`, use silence-operator (has necessary users and networking)
 kubectl debug <mypod> -it --image=nicolaka/netshoot
 ```
 
