@@ -134,16 +134,20 @@ spec:
         spec:
           name: .mgr
           failureDomain: host
+          parameters:
+            min_size: "2"
           replicated:
-            size: 3
+            size: 2
         storageClass:
           enabled: false
       # For critical data I can't lose
       - name: ceph-blockpool
         spec:
           failureDomain: host
+          parameters:
+            min_size: "2"
           replicated:
-            size: 3
+            size: 2
         storageClass:
           enabled: true
           name: ceph-block
@@ -168,8 +172,10 @@ spec:
       - name: ceph-blockpool-ephemeral
         spec:
           failureDomain: host
+          parameters:
+            min_size: "2"
           replicated:
-            size: 3
+            size: 2
         storageClass:
           enabled: true
           name: ceph-block-ephemeral
@@ -202,12 +208,16 @@ spec:
         spec:
           metadataPool:
             failureDomain: host
+            parameters:
+              min_size: "2"
             replicated:
-              size: 3
+              size: 2
           dataPools:
             - failureDomain: host
+              parameters:
+                min_size: "2"
               replicated:
-                size: 3
+                size: 2
               name: data0
           metadataServer:
             activeCount: 1
