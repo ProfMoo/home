@@ -130,23 +130,6 @@ task l:lint-shell
 task l:lint-markdown
 ```
 
-The isolated installer test downloads the real release, verifies its checksum,
-starts the exporter without host devices, and checks HTTP metrics, idempotence,
-concurrent-install/unmanaged-unit rejection, invalid-input/checksum rejection,
-and SSH failure handling. Systemd and SSH are mocked; failure tests also inject
-package/download stubs. Run from the repository root:
-
-```bash
-APP="$PWD/kubernetes/homelab/apps/observability/smartctl-exporter"
-docker run --rm \
-  --mount "type=bind,src=$APP/app/resources,dst=/scripts,readonly" \
-  --mount "type=bind,src=$APP/tests,dst=/tests,readonly" \
-  debian:bookworm-slim bash /tests/verify-in-container.sh
-```
-
-This test requires network access and does not validate real hardware/controller
-support, actual systemd sandboxing, management-network routing, or live scraping.
-
 ## Scope And Removal
 
 SMART reports hardware health. It does **not** detect LVM thin-pool exhaustion;
