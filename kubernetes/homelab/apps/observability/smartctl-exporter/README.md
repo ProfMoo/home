@@ -87,7 +87,9 @@ kubectl -n observability wait --for=condition=complete "job/$JOB" --timeout=30m
 ```
 
 Re-running is idempotent: existing packages and versioned binaries are reused;
-the service restarts only when its unit changes. A failed host does not prevent
+the service restarts only when its unit changes. Host-side locking rejects
+concurrent installs, and binaries/units are replaced atomically so interrupted
+copies are not mistaken for complete installations. A failed host does not prevent
 attempting the remaining hosts, but the overall Job fails if any host fails.
 Partial success is not rolled back. Job retries are disabled to avoid automatic
 repetition of root operations. Do not start concurrent manual bootstrap Jobs.
@@ -130,8 +132,9 @@ task l:lint-markdown
 
 The isolated installer test downloads the real release, verifies its checksum,
 starts the exporter without host devices, and checks HTTP metrics, idempotence,
-invalid-input/checksum rejection, and SSH failure handling. Only systemd and SSH
-are mocked. Run from the repository root:
+concurrent-install/unmanaged-unit rejection, invalid-input/checksum rejection,
+and SSH failure handling. Systemd and SSH are mocked; failure tests also inject
+package/download stubs. Run from the repository root:
 
 ```bash
 APP="$PWD/kubernetes/homelab/apps/observability/smartctl-exporter"

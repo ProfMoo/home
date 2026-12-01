@@ -15,7 +15,7 @@ echo "$*" >>/tmp/systemctl.calls
 case "$1" in
 restart)
   command=$(sed -n 's/^ExecStart=//p' /etc/systemd/system/smartctl-exporter.service)
-  bash -c "exec $command" >/tmp/exporter.log 2>&1 &
+  bash -c "exec $command" 9>&- >/tmp/exporter.log 2>&1 &
   echo "$!" >/tmp/exporter.pid
   ;;
 start|daemon-reload|enable) ;;
@@ -33,10 +33,32 @@ grep -q '^restart smartctl-exporter.service$' /tmp/systemctl.calls
 echo '=== Repeat install does not restart service ==='
 before=$(sha256sum /etc/systemd/system/smartctl-exporter.service)
 : >/tmp/systemctl.calls
+# A repeated install must not reinstall already present packages.
+printf '#!/bin/sh\nexit 99\n' >/usr/local/bin/apt-get
+chmod +x /usr/local/bin/apt-get
 bash /scripts/install.sh 0.14.0 127.0.0.1
 test "$before" = "$(sha256sum /etc/systemd/system/smartctl-exporter.service)"
 ! grep -q '^restart ' /tmp/systemctl.calls
 grep -q '^start smartctl-exporter.service$' /tmp/systemctl.calls
+
+echo '=== Reject concurrent installs without changing service ==='
+: >/tmp/systemctl.calls
+if flock /run/lock/smartctl-exporter-bootstrap.lock bash /scripts/install.sh 0.14.0 127.0.0.1; then
+	echo 'Concurrent install unexpectedly accepted' >&2
+	exit 1
+fi
+test ! -s /tmp/systemctl.calls
+
+echo '=== Preserve an unmanaged service ==='
+cp /etc/systemd/system/smartctl-exporter.service /tmp/managed.service
+printf '[Unit]\nDescription=Unmanaged service\n' >/etc/systemd/system/smartctl-exporter.service
+if bash /scripts/install.sh 0.14.0 127.0.0.1; then
+	echo 'Unmanaged service unexpectedly accepted' >&2
+	exit 1
+fi
+grep -q '^Description=Unmanaged service$' /etc/systemd/system/smartctl-exporter.service
+test ! -s /tmp/systemctl.calls
+cp /tmp/managed.service /etc/systemd/system/smartctl-exporter.service
 
 echo '=== Reject invalid version before changing host ==='
 if bash /scripts/install.sh 'bad-version' 127.0.0.1; then

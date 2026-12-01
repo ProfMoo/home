@@ -10,6 +10,12 @@ address=${2:?Management address required}
 [[ $EUID -eq 0 ]]
 test -f /etc/pve/storage.cfg
 command -v systemctl >/dev/null
+# Serialize manual and scheduled bootstrap attempts on each host.
+exec 9>/run/lock/smartctl-exporter-bootstrap.lock
+flock -n 9 || {
+	echo "Another SMART bootstrap is running on this host" >&2
+	exit 1
+}
 if [[ -e /etc/systemd/system/smartctl-exporter.service ]] &&
 	! grep -qx 'Description=Prometheus SMART exporter (managed by Kubernetes)' \
 		/etc/systemd/system/smartctl-exporter.service; then
@@ -58,7 +64,8 @@ if [[ ! -x "$directory/smartctl_exporter" ]]; then
 	)
 	install -d -m 0755 "$directory"
 	install -m 0755 "$work/smartctl_exporter-${version}.linux-${arch}/smartctl_exporter" \
-		"$directory/smartctl_exporter"
+		"$directory/.smartctl_exporter.tmp"
+	mv -f "$directory/.smartctl_exporter.tmp" "$directory/smartctl_exporter"
 fi
 
 cat >"$work/smartctl-exporter.service" <<EOF
@@ -86,7 +93,8 @@ EOF
 
 changed=false
 if ! cmp -s "$work/smartctl-exporter.service" /etc/systemd/system/smartctl-exporter.service; then
-	install -m 0644 "$work/smartctl-exporter.service" /etc/systemd/system/smartctl-exporter.service
+	install -m 0644 "$work/smartctl-exporter.service" /etc/systemd/system/.smartctl-exporter.service.tmp
+	mv -f /etc/systemd/system/.smartctl-exporter.service.tmp /etc/systemd/system/smartctl-exporter.service
 	changed=true
 fi
 systemctl daemon-reload
