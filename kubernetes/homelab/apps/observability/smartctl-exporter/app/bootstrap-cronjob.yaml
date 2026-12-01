@@ -1,0 +1,64 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: smartctl-exporter-bootstrap
+spec:
+  # Explicit opt-in: provision credentials and network restrictions before enabling.
+  suspend: true
+  schedule: "0 4 * * 0"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 1800
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/component: bootstrap
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: bootstrap
+              image: alpine:3.22.2
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  apk add --no-cache openssh-client
+                  exec /bin/sh /scripts/bootstrap.sh
+              env:
+                - name: EXPORTER_VERSION
+                  value: "0.14.0"
+              securityContext:
+                runAsUser: 0
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 25m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+                - name: ssh
+                  mountPath: /ssh
+                  readOnly: true
+          volumes:
+            - name: scripts
+              configMap:
+                name: smartctl-exporter-bootstrap
+            - name: ssh
+              secret:
+                secretName: smartctl-exporter-bootstrap-ssh
+                defaultMode: 0400

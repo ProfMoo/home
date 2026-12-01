@@ -1,0 +1,51 @@
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: smartctl-exporter-pve
+  labels:
+    kubernetes.io/service-name: smartctl-exporter-pve
+    endpointslice.kubernetes.io/managed-by: gitops
+addressType: IPv4
+ports:
+  - name: metrics
+    port: 9633
+    protocol: TCP
+endpoints:
+  - addresses: ["192.168.1.64"]
+    conditions:
+      ready: true
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: smartctl-exporter-pve5
+  labels:
+    kubernetes.io/service-name: smartctl-exporter-pve5
+    endpointslice.kubernetes.io/managed-by: gitops
+addressType: IPv4
+ports:
+  - name: metrics
+    port: 9633
+    protocol: TCP
+endpoints:
+  - addresses: ["192.168.1.48"]
+    conditions:
+      ready: true
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: smartctl-exporter-pve6
+  labels:
+    kubernetes.io/service-name: smartctl-exporter-pve6
+    endpointslice.kubernetes.io/managed-by: gitops
+addressType: IPv4
+ports:
+  - name: metrics
+    port: 9633
+    protocol: TCP
+endpoints:
+  - addresses: ["192.168.1.77"]
+    conditions:
+      ready: true
