@@ -137,7 +137,7 @@ spec:
           parameters:
             min_size: "2"
           replicated:
-            size: 2
+            size: 3
         storageClass:
           enabled: false
       # For critical data I can't lose
@@ -147,7 +147,7 @@ spec:
           parameters:
             min_size: "2"
           replicated:
-            size: 2
+            size: 3
         storageClass:
           enabled: true
           name: ceph-block
@@ -175,7 +175,7 @@ spec:
           parameters:
             min_size: "2"
           replicated:
-            size: 2
+            size: 3
         storageClass:
           enabled: true
           name: ceph-block-ephemeral
@@ -211,13 +211,13 @@ spec:
             parameters:
               min_size: "2"
             replicated:
-              size: 2
+              size: 3
           dataPools:
             - failureDomain: host
               parameters:
                 min_size: "2"
               replicated:
-                size: 2
+                size: 3
               name: data0
           metadataServer:
             activeCount: 1

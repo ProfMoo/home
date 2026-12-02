@@ -160,19 +160,19 @@ module "cluster" {
         {
           datastore_id   = "pve-disk6"
           disk_interface = "scsi2"
-          size           = 1800
+          size           = 1700
           ssd            = true
         },
         {
           datastore_id   = "pve-disk3"
           disk_interface = "scsi3"
-          size           = 1800
+          size           = 400
           ssd            = true
         },
         {
           datastore_id   = "pve-disk5"
           disk_interface = "scsi5"
-          size           = 1800
+          size           = 1700
           ssd            = true
         }
       ]
@@ -215,13 +215,13 @@ module "cluster" {
         {
           datastore_id   = "pve6-disk4"
           disk_interface = "scsi3"
-          size           = 500
+          size           = 400
           ssd            = true
         },
         {
           datastore_id   = "pve6-disk5"
           disk_interface = "scsi5"
-          size           = 1800
+          size           = 1700
           ssd            = true
         }
       ]
@@ -265,19 +265,19 @@ module "cluster" {
         {
           datastore_id   = "pve5-disk4"
           disk_interface = "scsi4"
-          size           = 500
+          size           = 1700
           ssd            = true
         },
         {
           datastore_id   = "pve5-disk5"
           disk_interface = "scsi5"
-          size           = 1800
+          size           = 1700
           ssd            = true
         },
         {
           datastore_id   = "pve5-disk6"
           disk_interface = "scsi6"
-          size           = 1800
+          size           = 1700
           ssd            = true
         }
       ]

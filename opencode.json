@@ -57,6 +57,29 @@
   "permissions": [
     { "action": "shell", "resource": "task l:lint*", "effect": "allow" },
     { "action": "shell", "resource": "kubectl kustomize *", "effect": "allow" },
-    { "action": "shell", "resource": "kustomize build *", "effect": "allow" }
+    { "action": "shell", "resource": "kustomize build *", "effect": "allow" },
+    { "action": "grafana_*", "resource": "*", "effect": "allow" },
+    { "action": "prometheus_*", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
+    { "action": "shell", "resource": "git rev-parse *", "effect": "allow" },
+    { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+    { "action": "shell", "resource": "git remote -v", "effect": "allow" },
+    { "action": "shell", "resource": "git fetch *", "effect": "allow" },
+    { "action": "shell", "resource": "git branch *", "effect": "allow" },
+    { "action": "shell", "resource": "git switch *", "effect": "allow" },
+    { "action": "shell", "resource": "git add *", "effect": "allow" },
+    { "action": "shell", "resource": "git commit *", "effect": "allow" },
+    { "action": "shell", "resource": "git merge *", "effect": "allow" },
+    { "action": "shell", "resource": "git push *", "effect": "allow" },
+    { "action": "shell", "resource": "git worktree add *", "effect": "allow" },
+    { "action": "shell", "resource": "git worktree list *", "effect": "allow" },
+    { "action": "shell", "resource": "gh auth status *", "effect": "allow" },
+    { "action": "shell", "resource": "gh repo view *", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr *", "effect": "allow" },
+    { "action": "shell", "resource": "gh api repos/ProfMoo/home/pulls*", "effect": "allow" },
+    { "action": "shell", "resource": "gh api repos/ProfMoo/home/issues*", "effect": "allow" }
   ]
 }
