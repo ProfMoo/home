@@ -6,6 +6,8 @@ resources:
   - ./grafana-dashboard.yaml
   - ./prometheus-rule.yaml
   - ./bootstrap-cronjob.yaml
+  - ./bootstrap-ssh.secret.sops.yaml
+  - ./bootstrap-job.yaml
   - ./services.yaml
   - ./endpoint-slices.yaml
   - ./service-monitor.yaml

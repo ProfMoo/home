@@ -7,7 +7,8 @@ host targets, while retaining the existing dashboard and disk alerts.
 
 ## Architecture
 
-- A suspended Kubernetes CronJob bootstraps `pve`, `pve5`, and `pve6` over SSH.
+- A GitOps-managed one-off Job bootstraps `pve`, `pve5`, and `pve6` over SSH.
+  A suspended CronJob provides optional weekly reconciliation.
 - The host script installs Debian `smartmontools`, `curl`, and CA certificates
   if missing, and a versioned upstream `smartctl_exporter` binary. Downloads are
   checked against the release's SHA-256 manifest before installation.
@@ -24,24 +25,27 @@ upstream as the archive, not an independent signature verification.
 
 ## Security And Prerequisites
 
-The CronJob is **suspended by default**. Merging does not install software on
-Proxmox or require an SSH Secret to exist. Scrape targets will be down until
-bootstrap succeeds and may trigger existing target-down alerts.
+All cluster resources, including the SOPS-encrypted SSH Secret and one-off
+bootstrap Job, are managed through GitOps. Do not create live Secrets or Jobs
+imperatively, even temporarily. The one-off Job installs software on Proxmox when
+Flux creates it: review the credentials, host targets, and root operations before
+merging bootstrap changes. Scrape targets remain down until bootstrap succeeds
+and may trigger existing target-down alerts.
 
 ### Why Start Suspended?
 
 This is an installer that executes root commands on real hypervisors, not the
-exporter itself. Suspension separates deploying Kubernetes resources from
-authorizing host changes, and prevents scheduled failures before credentials,
-verified host keys, and network access exist.
+exporter itself. Suspension keeps recurring host changes disabled until the
+first installation has been verified.
 
-Suspension only disables scheduled Jobs. You can create a manual Job from the
-CronJob while it remains suspended. Once installed, the exporters run continuously
-under systemd and start after host reboots; Kubernetes Jobs are not needed to keep
-them running.
+Suspension only disables scheduled Jobs. The separately committed
+`app/bootstrap-job.yaml` still runs when Flux creates it. Once installed, the
+exporters run continuously under systemd and start after host reboots; Kubernetes
+Jobs are not needed to keep them running.
 
-After the first successful install, either leave the schedule suspended and run
-manual Jobs for changes, or enable weekly reconciliation through GitOps. Repeated
+After the first successful install, either leave the schedule suspended and
+declare new one-off Job revisions in Git, or enable weekly reconciliation through
+GitOps. Repeated
 runs are idempotent, but still have root access and may install a changed exporter
 version. Enabling the schedule is an operational choice, not a prerequisite for
 metrics collection.
@@ -100,31 +104,23 @@ If your workstation can reach the Proxmox management IPs directly:
 SSH_ROUTE="ProxyCommand=none"
 ```
 
-If, as in this homelab's recovery workflow, only a Kubernetes debug container can
-reach that network, keep a netshoot debug shell running in another terminal.
-Use its actual namespace, pod name, and running debug-container name:
+If, as in this homelab's recovery workflow, only a Kubernetes diagnostic container
+can reach that network, use an existing running netshoot container for transport.
+Do not create diagnostic pods or ephemeral containers imperatively for this
+setup; if none exists, declare a diagnostic workload through GitOps first.
+Set its actual namespace, pod name, and running container name:
 
 ```bash
 DEBUG_NAMESPACE=observability
 DEBUG_POD=silence-operator-654c555d57-png4v
-DEBUG_CONTAINER=smartctl-setup
-kubectl -n "$DEBUG_NAMESPACE" debug -it "pod/$DEBUG_POD" \
-  --image=nicolaka/netshoot --container="$DEBUG_CONTAINER" -- /bin/sh
-```
-
-Keep that terminal open. In the workstation terminal running the remaining setup,
-set the same variables and proxy:
-
-```bash
-DEBUG_NAMESPACE=observability
-DEBUG_POD=silence-operator-654c555d57-png4v
-DEBUG_CONTAINER=smartctl-setup
+DEBUG_CONTAINER=debugger-kc6nf
 SSH_ROUTE="ProxyCommand=kubectl -n $DEBUG_NAMESPACE exec -i $DEBUG_POD -c $DEBUG_CONTAINER -- nc %h %p"
 ```
 
 Replace the example pod/container names if they changed. The proxy transports SSH
 through netshoot; the dedicated private key stays on your workstation until it
-is uploaded to the Kubernetes Secret. Do not copy it into the debug container.
+is encrypted for the GitOps-managed Kubernetes Secret. Do not copy it into the
+debug container.
 
 ### 3. Verify And Save Host Keys
 
@@ -185,7 +181,7 @@ for HOST in 192.168.1.64 192.168.1.48 192.168.1.77; do
         chmod 600 /root/.ssh/authorized_keys
         IFS= read -r key
         if ! grep -qxF "$key" /root/.ssh/authorized_keys; then
-          printf "%s\n" "$key" >> /root/.ssh/authorized_keys
+          printf "\n%s\n" "$key" >> /root/.ssh/authorized_keys
         fi
       '
 done
@@ -210,24 +206,20 @@ done
 A successful proxy test proves reachability from the debug pod, not necessarily
 the bootstrap Job or Prometheus; their network/firewall access must also work.
 
-### 5. Create The Kubernetes Secret
+### 5. Commit The SOPS-Encrypted SSH Secret
 
 Create `smartctl-exporter-bootstrap-ssh` in `observability` with:
 
 - `id_ed25519`: the dedicated private key.
 - `known_hosts`: verified SSH host entries for all three management IPs.
 
-For a first manual setup, create or update it without printing its contents:
+The encrypted manifest is `app/bootstrap-ssh.secret.sops.yaml`, registered in
+`app/kustomization.yaml`. Flux decrypts and creates/adopts the Secret. Never
+create a live Secret first to get bootstrap working.
 
-```bash
-kubectl -n observability create secret generic smartctl-exporter-bootstrap-ssh \
-  --from-file=id_ed25519="$KEY_DIR/id_ed25519" \
-  --from-file=known_hosts="$KEY_DIR/known_hosts" \
-  --dry-run=client -o yaml | kubectl apply -f -
-```
-
-Alternatively, manage the Secret through GitOps. From the repository root, write
-plaintext only to the protected key directory, then encrypt to the repository:
+For credential rotation or initial provisioning, generate a manifest entirely
+client-side. From the repository root, write plaintext only to the protected key
+directory, then encrypt to the repository:
 
 ```bash
 kubectl -n observability create secret generic smartctl-exporter-bootstrap-ssh \
@@ -248,10 +240,12 @@ path-based creation rules, which do not match plaintext outside the repository.
 The explicit recipient and encryption regex preserve the deploy-time encryption
 policy and work with the locally installed SOPS 3.8.1.
 
-Register `./bootstrap-ssh.secret.sops.yaml` under `resources` in
+Keep `./bootstrap-ssh.secret.sops.yaml` registered under `resources` in
 `app/kustomization.yaml`, commit only the encrypted file and reference, and wait
-for Flux reconciliation. Remove the extra plaintext `secret.yaml` from the key
-directory after successful encryption; retain your private key securely.
+for Flux reconciliation. The `kubectl create` command above is a client-side dry
+run only: it must never be piped to `kubectl apply`. Remove the extra plaintext
+`secret.yaml` from the key directory after successful encryption; retain your
+private key securely.
 
 The SSH client uses strict host-key checking, key-only authentication, and
 connection/keepalive timeouts. The pod has no Kubernetes API token, host mounts,
@@ -260,13 +254,18 @@ Alpine SSH client; host operations happen through the explicitly supplied key.
 
 ## Bootstrap And Verification
 
-After Flux deploys the manifests and credentials are available, create a one-off
-Job from the suspended CronJob. This deliberately installs software on live hosts:
+The checked-in `app/bootstrap-job.yaml` declares
+`smartctl-exporter-bootstrap-r1`. Flux creates it alongside the encrypted Secret
+and script ConfigMap; Kubernetes starts the pod when its dependencies are
+available. No imperative Job creation is required or permitted.
+
+After merging and normal Flux reconciliation, inspect the rollout:
 
 ```bash
-JOB="smartctl-exporter-bootstrap-$(date +%s)"
-kubectl -n observability create job "$JOB" \
-  --from=cronjob/smartctl-exporter-bootstrap
+JOB=smartctl-exporter-bootstrap-r1
+kubectl -n observability get kustomization smartctl-exporter
+kubectl -n observability get secret smartctl-exporter-bootstrap-ssh -o name
+kubectl -n observability get job "$JOB"
 kubectl -n observability logs -f "job/$JOB" --pod-running-timeout=5m
 kubectl -n observability wait --for=condition=complete "job/$JOB" --timeout=30m
 ```
@@ -277,7 +276,7 @@ concurrent installs, and binaries/units are replaced atomically so interrupted
 copies are not mistaken for complete installations. A failed host does not prevent
 attempting the remaining hosts, but the overall Job fails if any host fails.
 Partial success is not rolled back. Job retries are disabled to avoid automatic
-repetition of root operations. Do not start concurrent manual bootstrap Jobs.
+repetition of root operations. Do not declare concurrent bootstrap Jobs.
 An existing unmanaged `/etc/systemd/system/smartctl-exporter.service` is rejected
 rather than overwritten.
 
@@ -294,7 +293,16 @@ Missing Secret errors mean step 5 is incomplete. Host-key errors mean the verifi
 mean the dedicated key is not authorized or a source restriction does not match.
 Connection timeouts require checking routing/firewalls. Alpine package-mirror DNS
 or HTTPS failures happen before SSH starts and require fixing pod egress/DNS.
-After resolving the cause, create a new one-off Job with a fresh name.
+After resolving the cause, increment the revision in `metadata.name` in
+`app/bootstrap-job.yaml` (for example, `r1` to `r2`) and commit the change. Flux
+prunes the old Job and creates the new one. Do not delete or recreate Jobs
+imperatively. Script or Secret changes alone do not rerun a completed Job.
+
+The Job's force annotation allows Flux to replace immutable template changes
+through GitOps. Keep its pod template aligned with the CronJob's job template,
+including exporter version and container image. Do not add a TTL to the one-off
+Job: automatic deletion of a still-declared Job would make Flux recreate it and
+repeat root operations.
 
 To enable weekly reconciliation, change `spec.suspend` to `false` in
 `app/bootstrap-cronjob.yaml` through GitOps. To upgrade the exporter, update
@@ -302,7 +310,7 @@ To enable weekly reconciliation, change `spec.suspend` to `false` in
 
 The configured schedule is Sunday at 04:00 in the controller's timezone; there is
 no explicit `spec.timeZone`. Unsuspending can cause missed schedules to run
-immediately. Do not enable it while a manual bootstrap Job is still running.
+immediately. Do not enable it while the one-off bootstrap Job is still running.
 Leaving it suspended does not stop installed exporters or their metrics.
 
 On each Proxmox host:
