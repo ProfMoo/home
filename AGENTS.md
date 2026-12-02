@@ -52,6 +52,7 @@ Direct tools expected locally: `talosctl`, `kubectl`, `flux`, `tofu`, `docker`, 
 ## Secrets
 
 - Never decrypt or print secrets unless user explicitly asks and it is necessary.
+- All Kubernetes Secrets MUST be GitOps-managed. Encrypt credentials with SOPS before adding them to the repository; register encrypted manifests in Kustomize. Never create or apply live Secrets as a shortcut, including during bootstrap or troubleshooting.
 - SOPS rules are in `.sops.yaml`.
 - Kubernetes deploy-time secrets match `kubernetes/.+\.secrets?.sops.ya?ml` and encrypt only `data`/`stringData`.
 - Bootstrap secrets match `*.bootstrap.sops.yaml` and may use both age + KMS.
@@ -77,7 +78,8 @@ Direct tools expected locally: `talosctl`, `kubectl`, `flux`, `tofu`, `docker`, 
 ## Operational Caution
 
 - This repo controls real homelab infra. DO NOT make destructive commands unless user asks.
-- ALWAYS Prefer GitOps file changes over direct `kubectl` mutation.
-- Direct cluster commands are okay for inspection and validation; avoid changing live state without explicit intent.
+- ALWAYS use GitOps for cluster changes, including Secrets, one-off Jobs, bootstrap, and troubleshooting. Do not use imperative `kubectl create`, `apply`, `patch`, or `delete` to make a deployment work.
+- Direct cluster commands are read-only inspection/validation only. Client-side dry runs may generate manifests for SOPS encryption and Git review, but must not be piped into live apply commands.
+- Declare bootstrap/retry Jobs in Git, and let Flux create them. Do not bypass GitOps because credentials are missing, an install is blocked, or a change seems temporary.
 - Do not revert unrelated dirty worktree changes.
 - Do not commit unless user asks.
