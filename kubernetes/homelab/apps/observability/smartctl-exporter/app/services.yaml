@@ -1,0 +1,45 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smartctl-exporter-pve
+  labels:
+    app.kubernetes.io/name: smartctl-exporter
+    app.kubernetes.io/component: host-exporter
+    proxmox_node: pve
+spec:
+  ports:
+    - name: metrics
+      port: 9633
+      protocol: TCP
+      targetPort: 9633
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smartctl-exporter-pve5
+  labels:
+    app.kubernetes.io/name: smartctl-exporter
+    app.kubernetes.io/component: host-exporter
+    proxmox_node: pve5
+spec:
+  ports:
+    - name: metrics
+      port: 9633
+      protocol: TCP
+      targetPort: 9633
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smartctl-exporter-pve6
+  labels:
+    app.kubernetes.io/name: smartctl-exporter
+    app.kubernetes.io/component: host-exporter
+    proxmox_node: pve6
+spec:
+  ports:
+    - name: metrics
+      port: 9633
+      protocol: TCP
+      targetPort: 9633

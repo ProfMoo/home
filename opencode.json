@@ -7,8 +7,9 @@
         "command": [
           "npx",
           "-y",
-          "kubernetes-mcp-server@latest",
-          "--read-only"
+          "kubernetes-mcp-server@0.1.3",
+          "--config",
+          ".opencode/kubernetes-mcp-server.toml"
         ],
         "environment": {
           "KUBECONFIG": "/Users/drmoo/.kube/config"

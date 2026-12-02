@@ -4,6 +4,18 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./grafana-dashboard.yaml
-  - ./oci-repository.yaml
   - ./prometheus-rule.yaml
-  - ./helm-release.yaml
+  - ./bootstrap-cronjob.yaml
+  - ./bootstrap-ssh.secret.sops.yaml
+  - ./bootstrap-job.yaml
+  - ./services.yaml
+  - ./endpoint-slices.yaml
+  - ./service-monitor.yaml
+configMapGenerator:
+  - name: smartctl-exporter-bootstrap
+    files:
+      - bootstrap.sh=./resources/bootstrap.sh
+      - install.sh=./resources/install.sh
+      - targets=./resources/targets
+generatorOptions:
+  disableNameSuffixHash: true
