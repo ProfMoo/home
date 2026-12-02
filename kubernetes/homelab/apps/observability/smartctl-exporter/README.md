@@ -8,7 +8,7 @@ host targets, while retaining the existing dashboard and disk alerts.
 ## Architecture
 
 - A GitOps-managed one-off Job bootstraps `pve`, `pve5`, and `pve6` over SSH.
-  A suspended CronJob provides optional weekly reconciliation.
+  An enabled CronJob provides weekly reconciliation.
 - The host script installs Debian `smartmontools`, `curl`, and CA certificates
   if missing, and a versioned upstream `smartctl_exporter` binary. Downloads are
   checked against the release's SHA-256 manifest before installation.
@@ -32,23 +32,22 @@ Flux creates it: review the credentials, host targets, and root operations befor
 merging bootstrap changes. Scrape targets remain down until bootstrap succeeds
 and may trigger existing target-down alerts.
 
-### Why Start Suspended?
+### Enabled Reconciliation
 
-This is an installer that executes root commands on real hypervisors, not the
-exporter itself. Suspension keeps recurring host changes disabled until the
-first installation has been verified.
+The CronJob is enabled by default. Missing credentials, untrusted host keys, and
+network/install problems should surface as pod events or failed Jobs, not
+silently disable reconciliation. Correct the configuration through GitOps and
+let the next scheduled run retry, or declare a new one-off Job revision in Git
+for an immediate retry.
 
-Suspension only disables scheduled Jobs. The separately committed
-`app/bootstrap-job.yaml` still runs when Flux creates it. Once installed, the
+The separately committed `app/bootstrap-job.yaml` runs when Flux creates it,
+without waiting for the weekly schedule. Once installed, the
 exporters run continuously under systemd and start after host reboots; Kubernetes
 Jobs are not needed to keep them running.
 
-After the first successful install, either leave the schedule suspended and
-declare new one-off Job revisions in Git, or enable weekly reconciliation through
-GitOps. Repeated
-runs are idempotent, but still have root access and may install a changed exporter
-version. Enabling the schedule is an operational choice, not a prerequisite for
-metrics collection.
+Repeated runs are idempotent, but still have root access and may install a
+changed exporter version. Host-side locking prevents concurrent installers from
+modifying a host at the same time.
 
 Before running it:
 
@@ -304,14 +303,15 @@ including exporter version and container image. Do not add a TTL to the one-off
 Job: automatic deletion of a still-declared Job would make Flux recreate it and
 repeat root operations.
 
-To enable weekly reconciliation, change `spec.suspend` to `false` in
-`app/bootstrap-cronjob.yaml` through GitOps. To upgrade the exporter, update
-`EXPORTER_VERSION`; the service switches to the new versioned binary.
+Weekly reconciliation is enabled with `spec.suspend: false` in
+`app/bootstrap-cronjob.yaml`. To upgrade the exporter, update `EXPORTER_VERSION`
+in both Job templates; the service switches to the new versioned binary.
 
 The configured schedule is Sunday at 04:00 in the controller's timezone; there is
-no explicit `spec.timeZone`. Unsuspending can cause missed schedules to run
-immediately. Do not enable it while the one-off bootstrap Job is still running.
-Leaving it suspended does not stop installed exporters or their metrics.
+no explicit `spec.timeZone`. For deliberate maintenance only, suspend it through
+GitOps; missing configuration is not a reason to suspend it. Suspension does not
+stop installed exporters or their metrics. Re-enabling a suspended CronJob can
+cause missed schedules to run immediately.
 
 On each Proxmox host:
 

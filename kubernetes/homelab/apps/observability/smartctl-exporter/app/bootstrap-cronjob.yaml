@@ -4,8 +4,8 @@ kind: CronJob
 metadata:
   name: smartctl-exporter-bootstrap
 spec:
-  # Explicit opt-in: provision credentials and network restrictions before enabling.
-  suspend: true
+  # Reconcile by default; configuration failures must remain visible.
+  suspend: false
   schedule: "0 4 * * 0"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
