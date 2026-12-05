@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/foxxmd/multi-scrobbler
-              tag: 0.21.1@sha256:9e3740476f09a14428eaa97703c7c0e5134469ff1fd5183a10079a192135107f
+              tag: 0.21.4@sha256:24a3047e6e34788e64bee652ee3a44dd17b13a2786c13e0a9cede96f54b3ac6d
             envFrom:
               - secretRef:
                   name: multi-scrobbler-secret
