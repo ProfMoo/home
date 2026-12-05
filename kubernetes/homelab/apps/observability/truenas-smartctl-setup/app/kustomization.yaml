@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./api.secret.sops.yaml
+  - ./cronjob.yaml
+  - ./job.yaml
+configMapGenerator:
+  - name: truenas-smartctl-setup
+    files:
+      - reconcile.py=./resources/reconcile.py
+      - compose.json=./resources/compose.json
+      - settings.json=./resources/settings.json
+    literals:
+      # Operator-approved self-signed certificate; checked before API authentication.
+      - truenas-tls.sha256=0adc3f1847023be95c6c95662c2ee0bfacdf3f6a258a7f2829d08176eeb18e63
+generatorOptions:
+  disableNameSuffixHash: true

@@ -1,0 +1,60 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: proxmox-smartctl-setup-r1
+  annotations:
+    # Replace an immutable Job template only through an explicit GitOps change.
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: proxmox-smartctl-setup
+        app.kubernetes.io/component: setup
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: bootstrap
+          image: alpine:3.22.2
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              apk add --no-cache openssh-client
+              exec /bin/sh /scripts/bootstrap.sh
+          env:
+            - name: EXPORTER_VERSION
+              value: "0.14.0"
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: ssh
+              mountPath: /ssh
+              readOnly: true
+      volumes:
+        - name: scripts
+          configMap:
+            name: proxmox-smartctl-setup
+        - name: ssh
+          secret:
+            secretName: smartctl-exporter-bootstrap-ssh
+            defaultMode: 0400

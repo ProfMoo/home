@@ -2,9 +2,8 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: smartctl-exporter-bootstrap-r1
+  name: truenas-smartctl-setup-r1
   annotations:
-    # Replace an immutable Job template only through an explicit GitOps change.
     kustomize.toolkit.fluxcd.io/force: enabled
 spec:
   backoffLimit: 0
@@ -12,7 +11,8 @@ spec:
   template:
     metadata:
       labels:
-        app.kubernetes.io/component: bootstrap
+        app.kubernetes.io/name: truenas-smartctl-setup
+        app.kubernetes.io/component: setup
     spec:
       automountServiceAccountToken: false
       restartPolicy: Never
@@ -20,17 +20,19 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: bootstrap
+        - name: reconcile
           image: alpine:3.22.2
           command:
             - /bin/sh
             - -ec
             - |
-              apk add --no-cache openssh-client
-              exec /bin/sh /scripts/bootstrap.sh
+              apk add --no-cache python3 py3-websocket-client ca-certificates
+              exec python3 /config/reconcile.py
           env:
-            - name: EXPORTER_VERSION
-              value: "0.14.0"
+            - name: TRUENAS_API_URL
+              value: wss://truenas.internal.drmoo.io/api/current
+            - name: TRUENAS_METRICS_URL
+              value: http://192.168.1.26:9633/metrics
           securityContext:
             runAsUser: 0
             allowPrivilegeEscalation: false
@@ -43,17 +45,17 @@ spec:
             limits:
               memory: 256Mi
           volumeMounts:
-            - name: scripts
-              mountPath: /scripts
+            - name: config
+              mountPath: /config
               readOnly: true
-            - name: ssh
-              mountPath: /ssh
+            - name: api
+              mountPath: /truenas-api
               readOnly: true
       volumes:
-        - name: scripts
+        - name: config
           configMap:
-            name: smartctl-exporter-bootstrap
-        - name: ssh
+            name: truenas-smartctl-setup
+        - name: api
           secret:
-            secretName: smartctl-exporter-bootstrap-ssh
+            secretName: smartctl-exporter-truenas-api
             defaultMode: 0400

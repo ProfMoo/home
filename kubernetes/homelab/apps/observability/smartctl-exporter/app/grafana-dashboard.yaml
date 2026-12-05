@@ -9,9 +9,9 @@ spec:
   instanceSelector:
     matchLabels:
       grafana.drmoo.io/instance: main
-  grafanaCom:
-    id: 22604
-    revision: 2
+  configMapRef:
+    name: smartctl-exporter-dashboard
+    key: dashboard.json
   datasources:
     - inputName: DS_PROMETHEUS
       datasourceName: Prometheus

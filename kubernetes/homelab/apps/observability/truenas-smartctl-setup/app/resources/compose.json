@@ -1,0 +1,18 @@
+{
+  "services": {
+    "exporter": {
+      "image": "quay.io/prometheuscommunity/smartctl-exporter:v0.14.0",
+      "user": "0:0",
+      "privileged": true,
+      "read_only": true,
+      "restart": "unless-stopped",
+      "ports": ["192.168.1.26:9633:9633"],
+      "volumes": ["/dev:/dev:ro", "/run/udev:/run/udev:ro"],
+      "tmpfs": ["/tmp:rw,noexec,nosuid,size=16m"],
+      "command": ["--smartctl.interval=5m"],
+      "labels": {
+        "io.drmoo.gitops": "smartctl-exporter"
+      }
+    }
+  }
+}
