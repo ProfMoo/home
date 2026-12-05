@@ -30,6 +30,48 @@
           "PROMETHEUS_URL": "https://prometheus.drmoo.io"
         }
       },
+      "proxmox": {
+        "type": "local",
+        "command": [
+          "uvx",
+          "--from",
+          "git+https://github.com/ry-ops/proxmox-mcp-server.git@370442e5a0c2c37e96972a8edb0a3d5ee55abb96",
+          "proxmox-mcp-server"
+        ],
+        "environment": {
+          "PROXMOX_HOST": "192.168.1.64",
+          "PROXMOX_PORT": "8006",
+          "PROXMOX_USER": "{env:PROXMOX_USER}",
+          "PROXMOX_TOKEN_NAME": "{env:PROXMOX_TOKEN_NAME}",
+          "PROXMOX_TOKEN_VALUE": "{env:PROXMOX_TOKEN_VALUE}",
+          "PROXMOX_PASSWORD": "",
+          "PROXMOX_DOTENV": "0",
+          "PROXMOX_READ_ONLY": "true",
+          "PROXMOX_TLS_FINGERPRINT": "fb6212775766af73ea8994a3d32edce6e515dc50db5a2fa8ab7bb44c8ad67d98"
+        },
+        "timeout": {
+          "startup": 120000
+        }
+      },
+      "talos": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "talos-mcp@4.0.1"
+        ],
+        "environment": {
+          "TALOSCONFIG": "/Users/drmoo/.talos/config",
+          "TALOS_CONTEXT": "homelab",
+          "TALOS_ENDPOINTS": "192.168.8.20,192.168.8.24,192.168.8.22",
+          "TALOS_MCP_READ_ONLY": "true",
+          "TALOS_MCP_ALLOWED_NODES": "192.168.8.20,192.168.8.24,192.168.8.22,192.168.8.124,192.168.8.119,192.168.8.123",
+          "TALOS_MCP_ENABLE_INSECURE": "false"
+        },
+        "timeout": {
+          "startup": 120000
+        }
+      },
       "grafana": {
         "type": "local",
         "command": [
@@ -56,11 +98,31 @@
     }
   },
   "permissions": [
+    { "action": "shell", "resource": "shfmt *", "effect": "allow" },
     { "action": "shell", "resource": "task l:lint*", "effect": "allow" },
     { "action": "shell", "resource": "kubectl kustomize *", "effect": "allow" },
     { "action": "shell", "resource": "kustomize build *", "effect": "allow" },
     { "action": "grafana_*", "resource": "*", "effect": "allow" },
     { "action": "prometheus_*", "resource": "*", "effect": "allow" },
+    { "action": "proxmox_*", "resource": "*", "effect": "deny" },
+    { "action": "proxmox_get_*", "resource": "*", "effect": "allow" },
+    { "action": "proxmox_list_*", "resource": "*", "effect": "allow" },
+    { "action": "talos_*", "resource": "*", "effect": "deny" },
+    { "action": "talos_talos_resource_definitions", "resource": "*", "effect": "allow" },
+    { "action": "talos_talos_get", "resource": "*", "effect": "allow" },
+    { "action": "talos_talos_version", "resource": "*", "effect": "allow" },
+    { "action": "talos_talos_services", "resource": "*", "effect": "allow" },
+    { "action": "talos_talos_containers", "resource": "*", "effect": "allow" },
+    { "action": "talos_talos_processes", "resource": "*", "effect": "allow" },
+    { "action": "talos_talos_health", "resource": "*", "effect": "allow" },
+    { "action": "talos_talos_logs", "resource": "*", "effect": "allow" },
+    { "action": "talos_talos_dmesg", "resource": "*", "effect": "allow" },
+    { "action": "talos_talos_events", "resource": "*", "effect": "allow" },
+    { "action": "talos_talos_etcd", "resource": "*", "effect": "allow" },
+    { "action": "talos_talos_list_files", "resource": "*", "effect": "allow" },
+    { "action": "talos_talos_read_file", "resource": "*", "effect": "allow" },
+    { "action": "talos_talos_validate", "resource": "*", "effect": "allow" },
+    { "action": "talos_talos_meta_read", "resource": "*", "effect": "allow" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
     { "action": "shell", "resource": "git diff *", "effect": "allow" },
     { "action": "shell", "resource": "git log *", "effect": "allow" },

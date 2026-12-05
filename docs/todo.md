@@ -58,3 +58,8 @@
 38. [ ] Setup smartctl to check on health of drives -> setup alerts for this
 39. [ ] Upgrade rest of Proxmox nodes to 8.4 (or 9+)
 40. [ ] Make bios changes that I made to `moody-good` across the board?
+    1. [ ] Which ones? It's all defined in [GPU.md](GPU.md). Need to align BIOS settings in that doc and PVE versions.
+41. [ ] Setup Home-Assistant for real
+    1. [ ] Get fan setup
+    2. [ ] Get AC upstairs setup
+    3. [ ] Get blinds to actually use it
