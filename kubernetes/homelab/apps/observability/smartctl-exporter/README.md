@@ -254,14 +254,14 @@ Alpine SSH client; host operations happen through the explicitly supplied key.
 ## Bootstrap And Verification
 
 The checked-in `app/bootstrap-job.yaml` declares
-`smartctl-exporter-bootstrap-r1`. Flux creates it alongside the encrypted Secret
+`smartctl-exporter-bootstrap-r2`. Flux creates it alongside the encrypted Secret
 and script ConfigMap; Kubernetes starts the pod when its dependencies are
 available. No imperative Job creation is required or permitted.
 
 After merging and normal Flux reconciliation, inspect the rollout:
 
 ```bash
-JOB=smartctl-exporter-bootstrap-r1
+JOB=smartctl-exporter-bootstrap-r2
 kubectl -n observability get kustomization smartctl-exporter
 kubectl -n observability get secret smartctl-exporter-bootstrap-ssh -o name
 kubectl -n observability get job "$JOB"
@@ -293,7 +293,7 @@ mean the dedicated key is not authorized or a source restriction does not match.
 Connection timeouts require checking routing/firewalls. Alpine package-mirror DNS
 or HTTPS failures happen before SSH starts and require fixing pod egress/DNS.
 After resolving the cause, increment the revision in `metadata.name` in
-`app/bootstrap-job.yaml` (for example, `r1` to `r2`) and commit the change. Flux
+`app/bootstrap-job.yaml` (for example, `r2` to `r3`) and commit the change. Flux
 prunes the old Job and creates the new one. Do not delete or recreate Jobs
 imperatively. Script or Secret changes alone do not rerun a completed Job.
 
