@@ -1,4 +1,4 @@
-# Name and management IP; keep aligned with services and EndpointSlices.
+# Proxmox name and management IP; TrueNAS uses its API, never this SSH installer.
 pve 192.168.1.64
 pve5 192.168.1.48
 pve6 192.168.1.77

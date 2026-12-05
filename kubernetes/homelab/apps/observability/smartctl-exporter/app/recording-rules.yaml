@@ -1,0 +1,83 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: smartctl-exporter-recording
+spec:
+  groups:
+    - name: smartctl-exporter.inventory
+      rules:
+        # Manufacturer/OEM classification is deliberately confined to inventory.
+        # Unknown models remain Unknown rather than guessing from SMART scores.
+        - record: smartctl:device_inventory_info
+          expr: |-
+            label_replace(
+              label_replace(
+                label_replace(
+                  label_replace(
+                    label_replace(
+                      label_replace(
+                        label_replace(
+                          max by (instance, device, interface, model_name, model_family, serial_number) (smartctl_device),
+                          "manufacturer", "Unknown", "model_name", ".*"
+                        ),
+                        "manufacturer", "Micron", "model_name", "MTFD.*"
+                      ),
+                      "manufacturer", "Samsung", "model_name", "MZ.*|SAMSUNG.*|Samsung.*"
+                    ),
+                    "manufacturer", "Intel", "model_name", "SSDSC.*|INTEL.*"
+                  ),
+                  "manufacturer", "Western Digital", "model_name", "WDC.*|WD[ _].*|WDS.*"
+                ),
+                "manufacturer", "Seagate", "model_name", "ST[0-9].*|SEAGATE.*|Seagate.*"
+              ),
+              "manufacturer", "HPE (OEM)", "model_name", "MK000480GWTTH"
+            )
+    - name: smartctl-exporter.endurance
+      rules:
+        # One output per node/device. Prefer native NVMe/SCSI percentages, then
+        # explicit remaining-life fields, then model-qualified ATA mappings.
+        # Do NOT apply 100-value to all Media_Wearout_Indicator attributes:
+        # ID 230 and OEM/firmware-specific scores have incompatible semantics.
+        # Missing mappings are visible in the dashboard, never synthesized as 0%.
+        - record: smartctl:device_endurance_used_percent
+          expr: |-
+            clamp_min(
+              max by (instance, device) (smartctl_device_percentage_used)
+              or
+              (
+                100 - max by (instance, device) (
+                  smartctl_device_attribute{
+                    attribute_name="Percent_Life_Remaining",
+                    attribute_id="245",
+                    attribute_value_type="value"
+                  }
+                )
+              )
+              or
+              (
+                100 - max by (instance, device) (
+                  smartctl_device_attribute{
+                    attribute_name="Wear_Leveling_Count",
+                    attribute_id="177",
+                    attribute_value_type="value"
+                  }
+                  and on (instance, device)
+                  smartctl_device{model_name="MZ7L3480HBLTAD3"}
+                )
+              )
+              or
+              (
+                100 - max by (instance, device) (
+                  smartctl_device_attribute{
+                    attribute_name="Media_Wearout_Indicator",
+                    attribute_id="233",
+                    attribute_value_type="value"
+                  }
+                  and on (instance, device)
+                  smartctl_device{model_name="MTFDDAK480TDS"}
+                )
+              ),
+              0
+            )

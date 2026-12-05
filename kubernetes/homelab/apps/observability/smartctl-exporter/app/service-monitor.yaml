@@ -11,11 +11,11 @@ spec:
       app.kubernetes.io/component: host-exporter
       app.kubernetes.io/name: smartctl-exporter
   targetLabels:
-    - proxmox_node
+    - storage_node
   endpoints:
     - port: metrics
       interval: 1m
       scrapeTimeout: 30s
       relabelings:
-        - sourceLabels: [__meta_kubernetes_service_label_proxmox_node]
+        - sourceLabels: [__meta_kubernetes_service_label_storage_node]
           targetLabel: instance

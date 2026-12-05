@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: smartctl-exporter-bootstrap-r1
+  name: smartctl-exporter-bootstrap-r3
   annotations:
     # Replace an immutable Job template only through an explicit GitOps change.
     kustomize.toolkit.fluxcd.io/force: enabled

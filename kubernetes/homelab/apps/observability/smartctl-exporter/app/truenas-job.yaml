@@ -1,0 +1,60 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: smartctl-exporter-truenas-r1
+  annotations:
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: truenas-bootstrap
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: reconcile
+          image: alpine:3.22.2
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              apk add --no-cache python3 py3-websocket-client ca-certificates
+              exec python3 /config/reconcile-truenas.py
+          env:
+            - name: TRUENAS_API_URL
+              value: wss://truenas.internal.drmoo.io/api/current
+            - name: TRUENAS_METRICS_URL
+              value: http://192.168.1.26:9633/metrics
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: api
+              mountPath: /truenas-api
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: smartctl-exporter-truenas
+        - name: api
+          secret:
+            secretName: smartctl-exporter-truenas-api
+            defaultMode: 0400

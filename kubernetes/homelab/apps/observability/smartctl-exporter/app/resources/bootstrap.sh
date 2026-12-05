@@ -4,11 +4,24 @@ set -eu
 # Never bootstrap with an unverified host key or fall back to password auth.
 test -s /ssh/id_ed25519
 test -s /ssh/known_hosts
+case "$EXPORTER_VERSION" in
+"" | *[!0-9.]*)
+	printf 'Invalid exporter version\n' >&2
+	exit 1
+	;;
+esac
 
 failed=0
 while read -r name address; do
 	case "$name" in
 	"" | \#*) continue ;;
+	esac
+	case "$address" in
+	"" | *[!0-9.]*)
+		printf 'Invalid management address for %s\n' "$name" >&2
+		failed=1
+		continue
+		;;
 	esac
 	printf '\n=== Reconciling SMART exporter on %s (%s) ===\n' "$name" "$address"
 	if ! ssh -F /dev/null \
