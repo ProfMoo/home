@@ -112,7 +112,7 @@ def reconcile(api, desired, settings):
         raise ReconcileError("This reconciler supports TrueNAS 25.04 only")
     pool = settings.get("apps_pool")
     if not isinstance(pool, str) or not pool:
-        raise ReconcileError("Declare an existing Apps pool in truenas-settings.json")
+        raise ReconcileError("Declare an existing Apps pool in settings.json")
     expected = desired.get("services", {}).get("exporter", {})
     if expected.get("labels", {}).get(OWNER_LABEL) != OWNER_VALUE:
         raise ReconcileError("Desired Compose configuration lacks GitOps ownership marker")
@@ -179,8 +179,8 @@ def main():
         raise ReconcileError("Provision the TrueNAS API Secret through SOPS/GitOps") from None
     if not username or not api_key:
         raise ReconcileError("TrueNAS API owner and key must be non-empty")
-    desired = json.loads(Path("/config/truenas-compose.json").read_text())
-    settings = json.loads(Path("/config/truenas-settings.json").read_text())
+    desired = json.loads(Path("/config/compose.json").read_text())
+    settings = json.loads(Path("/config/settings.json").read_text())
     pin_file = Path("/config/truenas-tls.sha256")
     fingerprint = pin_file.read_text().strip() if pin_file.exists() else ""
     ca_file = credentials / "ca.crt"

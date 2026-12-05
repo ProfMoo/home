@@ -9,9 +9,6 @@ resources:
   - ./bootstrap-cronjob.yaml
   - ./bootstrap-ssh.secret.sops.yaml
   - ./bootstrap-job.yaml
-  - ./truenas-api.secret.sops.yaml
-  - ./truenas-cronjob.yaml
-  - ./truenas-job.yaml
   - ./services.yaml
   - ./endpoint-slices.yaml
   - ./service-monitor.yaml
@@ -24,13 +21,5 @@ configMapGenerator:
       - bootstrap.sh=./resources/bootstrap.sh
       - install.sh=./resources/install.sh
       - targets=./resources/targets
-  - name: smartctl-exporter-truenas
-    files:
-      - reconcile-truenas.py=./resources/reconcile-truenas.py
-      - truenas-compose.json=./resources/truenas-compose.json
-      - truenas-settings.json=./resources/truenas-settings.json
-    literals:
-      # Operator-approved self-signed certificate; checked before API authentication.
-      - truenas-tls.sha256=0adc3f1847023be95c6c95662c2ee0bfacdf3f6a258a7f2829d08176eeb18e63
 generatorOptions:
   disableNameSuffixHash: true

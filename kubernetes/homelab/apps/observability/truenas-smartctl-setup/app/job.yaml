@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: smartctl-exporter-truenas-r1
+  name: truenas-smartctl-setup-r1
   annotations:
     kustomize.toolkit.fluxcd.io/force: enabled
 spec:
@@ -11,7 +11,8 @@ spec:
   template:
     metadata:
       labels:
-        app.kubernetes.io/component: truenas-bootstrap
+        app.kubernetes.io/name: truenas-smartctl-setup
+        app.kubernetes.io/component: setup
     spec:
       automountServiceAccountToken: false
       restartPolicy: Never
@@ -26,7 +27,7 @@ spec:
             - -ec
             - |
               apk add --no-cache python3 py3-websocket-client ca-certificates
-              exec python3 /config/reconcile-truenas.py
+              exec python3 /config/reconcile.py
           env:
             - name: TRUENAS_API_URL
               value: wss://truenas.internal.drmoo.io/api/current
@@ -53,7 +54,7 @@ spec:
       volumes:
         - name: config
           configMap:
-            name: smartctl-exporter-truenas
+            name: truenas-smartctl-setup
         - name: api
           secret:
             secretName: smartctl-exporter-truenas-api
