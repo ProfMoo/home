@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./ssh.secret.sops.yaml
+  - ./cronjob.yaml
+  - ./job.yaml
+configMapGenerator:
+  - name: proxmox-smartctl-setup
+    files:
+      - bootstrap.sh=./resources/bootstrap.sh
+      - install.sh=./resources/install.sh
+      - targets=./resources/targets
+generatorOptions:
+  disableNameSuffixHash: true

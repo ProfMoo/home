@@ -6,9 +6,6 @@ resources:
   - ./grafana-dashboard.yaml
   - ./prometheus-rule.yaml
   - ./recording-rules.yaml
-  - ./bootstrap-cronjob.yaml
-  - ./bootstrap-ssh.secret.sops.yaml
-  - ./bootstrap-job.yaml
   - ./services.yaml
   - ./endpoint-slices.yaml
   - ./service-monitor.yaml
@@ -16,10 +13,5 @@ configMapGenerator:
   - name: smartctl-exporter-dashboard
     files:
       - dashboard.json=./resources/dashboard.json
-  - name: smartctl-exporter-bootstrap
-    files:
-      - bootstrap.sh=./resources/bootstrap.sh
-      - install.sh=./resources/install.sh
-      - targets=./resources/targets
 generatorOptions:
   disableNameSuffixHash: true
