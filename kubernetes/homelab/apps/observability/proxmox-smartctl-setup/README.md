@@ -17,7 +17,7 @@ GitOps execution mechanism, not an ideal long-term host configuration framework.
   versioned exporter binary; manages root `smartctl-exporter.service`.
 - `app/ssh.secret.sops.yaml`: encrypted `smartctl-exporter-bootstrap-ssh` Secret,
   containing `id_ed25519` and independently verified `known_hosts`.
-- `app/job.yaml`: initial `proxmox-smartctl-setup-r1` Job.
+- `app/job.yaml`: immediate `proxmox-smartctl-setup-r2` Job.
 - `app/cronjob.yaml`: enabled Sunday 04:00 reconciliation, controller timezone.
 
 Use a dedicated restricted root SSH key; never commit plaintext credentials.
@@ -35,8 +35,8 @@ and physical drive inventory before relying on SMART alerts.
 
 ```bash
 kubectl -n observability get kustomization proxmox-smartctl-setup
-kubectl -n observability logs job/proxmox-smartctl-setup-r1 --pod-running-timeout=5m
-kubectl -n observability wait --for=condition=complete job/proxmox-smartctl-setup-r1 --timeout=30m
+kubectl -n observability logs job/proxmox-smartctl-setup-r2 --pod-running-timeout=5m
+kubectl -n observability wait --for=condition=complete job/proxmox-smartctl-setup-r2 --timeout=30m
 ```
 
 For immediate retries, increment the Job name revision in Git. Script/Secret

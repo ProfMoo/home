@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: proxmox-smartctl-setup-r1
+  name: proxmox-smartctl-setup-r2
   annotations:
     # Replace an immutable Job template only through an explicit GitOps change.
     kustomize.toolkit.fluxcd.io/force: enabled
