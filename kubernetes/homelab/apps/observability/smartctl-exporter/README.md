@@ -55,10 +55,32 @@ guaranteed firmware field; unrecognized models remain **Unknown**.
 - Do not invert every `Media_Wearout_Indicator`: the observed WD attribute 230 and
   unknown OEM attributes are not assumed to mean remaining life.
 
-Unsupported drives are counted under **Devices Without Verified Endurance
-Mapping**, not displayed as 0% wear. Mechanical disks may also lack endurance
-percentages. New mappings require verification of the exact attribute,
-normalization, firmware semantics, and direction.
+**Non-HDDs Without Verified Endurance Mapping** excludes devices reporting a
+positive rotation rate. Unknown media remain included rather than silently
+treated as HDDs; missing RPM alone does not prove SSD. A zero count is shown only
+when selected devices exist, so an empty selection does not imply coverage.
+New mappings require verified attribute, firmware, scale, and direction.
+
+Currently eight SSDs remain unmapped: five WD Red SA500 (`WDS200T1R0A`) and three
+HPE `MK000480GWTTH`. WD attribute 230 reports normalized `1` with a packed raw
+value, not a verified remaining-life percentage; attribute 233 is NAND writes,
+not wear percentage. HPE exposes attribute 173 as `Unknown_Attribute`; a score
+such as `90` is not evidence of 90% life remaining. Model/firmware-specific vendor
+documentation or validated decoding is needed, not a universal `100 - VALUE`.
+
+Wear-proxy panels show verified host writes, rated write-budget consumption,
+average/max TLC erase cycles, spare reserve, and grown bad blocks. The exact
+observed WD model uses attribute 241 in GiB and a **1,300 decimal TB** write rating
+from [WD's February 2021 product brief, 2 TB column](https://media.office-partner.de/nxnprod/product-management/products/assets/11974483/datasheets/11974483_PDF_Datenblatt.PDF).
+The ratio is workload versus rated TBW, **not physical wear or remaining life**;
+it does not remove these drives from the missing-endurance count. Erase cycles
+are not converted to percentages without a verified cycle rating. Spare reserve
+is separate from endurance; total bad blocks may include factory defects.
+
+For HPE and other ATA devices, normalized threshold headroom shows `VALUE - THRESH`
+where the manufacturer supplies a nonzero threshold. Those vendor-specific score
+points are not comparable across attributes and are not life percentages.
+Reallocation/error trends remain essential; unknown OEM raw fields stay undecoded.
 
 The original host-write query failed because a device reported
 `Total_LBAs_Written` under both IDs 233 and 241. The replacement chooses one
@@ -75,6 +97,26 @@ here through GitOps, without modifying either setup app.
 
 SMART reports hardware health, not LVM thin-pool capacity. Monitor thin-pool data
 and metadata exhaustion separately. Missing metrics are not proof of health.
+
+## Early Health Indicators
+
+Overall SMART pass/fail can remain healthy while errors accumulate. The dashboard
+adds ATA raw readings and trends for reallocation (5/196), pending sectors (197),
+offline/reported uncorrectables (198/187), end-to-end errors (184), CRC/link errors
+(199), spin retries (10), and named SSD program/erase failures (171/172/181/182).
+Timeouts (188) appear as raw readings: firmware can pack multiple fields, so they
+are not interpreted as a universal event count. Generic OEM chip counters are
+excluded. A separate table compares normalized attributes to nonzero thresholds.
+
+NVMe panels show media/data-integrity errors, critical-warning bitmask, available
+spare versus threshold, and error-log entries. Log entries can include invalid
+commands, not just media failures. Missing series stay absent, never filled with
+zero. Historical nonzero readings warrant investigation, not automatic replacement;
+watch for growth and correlate with OS/controller logs. No new alerts are added.
+
+Sources: [smartctl attribute/health semantics](https://man.archlinux.org/man/smartctl.8.en),
+[Backblaze HDD warning indicators](https://www.backblaze.com/blog/what-smart-stats-indicate-hard-drive-failures/),
+and [SSD attribute differences](https://www.backblaze.com/blog/making-sense-of-ssd-smart-stats/).
 
 ## Verification
 

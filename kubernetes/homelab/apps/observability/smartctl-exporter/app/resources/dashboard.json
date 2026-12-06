@@ -80,7 +80,7 @@
     {
       "id": 3,
       "title": "SMART Failures",
-      "description": "No SMART samples is not equivalent to zero failures. Check exporter reachability and monitored-device count.",
+      "description": "Overall firmware pass/fail only: a passing drive can already have errors. Inspect ATA Health Indicators and error trends below. No SMART samples is not equivalent to zero failures.",
       "type": "stat",
       "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
       "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
@@ -90,12 +90,12 @@
     },
     {
       "id": 4,
-      "title": "Devices Without Verified Endurance Mapping",
-      "description": "Includes mechanical drives and SSDs without a verified percentage mapping. Missing data is never filled with 0% wear.",
+      "title": "Non-HDDs Without Verified Endurance Mapping",
+      "description": "Excludes positively identified HDDs (reported rotation rate > 0). Includes SSDs and unknown media without a verified percentage mapping; missing rotation telemetry alone does not prove SSD. Missing wear is never filled with 0%.",
       "type": "stat",
       "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
       "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
-      "targets": [{"refId": "A", "expr": "count(max by (instance, device) (smartctl_device{instance=~\"$node\",device=~\"$disk\"})) - (count(smartctl:device_endurance_used_percent{instance=~\"$node\",device=~\"$disk\"}) or vector(0))", "instant": true}],
+      "targets": [{"refId": "A", "expr": "count((max by (instance, device) (smartctl_device{instance=~\"$node\",device=~\"$disk\"}) unless on (instance, device) (max by (instance, device) (smartctl_device_rotation_rate) > 0)) unless on (instance, device) smartctl:device_endurance_used_percent) or (0 * count(max by (instance, device) (smartctl_device{instance=~\"$node\",device=~\"$disk\"})))", "instant": true}],
       "fieldConfig": {"defaults": {"decimals": 0}, "overrides": []},
       "options": {"graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
     },
@@ -152,7 +152,7 @@
     },
     {
       "id": 10,
-      "title": "Media Errors",
+      "title": "NVMe Media / Data Integrity Errors",
       "description": "Native media-error counter where supported. Missing metrics mean not reported, not zero errors.",
       "type": "timeseries",
       "gridPos": {"x": 0, "y": 20, "w": 12, "h": 8},
@@ -163,8 +163,8 @@
     },
     {
       "id": 11,
-      "title": "Critical Warnings",
-      "description": "Native critical-warning value where supported. Missing metrics mean not reported, not zero warnings.",
+      "title": "NVMe Critical Warning Bitmask",
+      "description": "Nonzero means one or more NVMe warnings (spare, temperature, reliability, read-only mode, or volatile-memory backup). Bitmask, not an error count. Missing means not reported.",
       "type": "timeseries",
       "gridPos": {"x": 12, "y": 20, "w": 12, "h": 8},
       "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
@@ -173,11 +173,163 @@
       "options": {"legend": {"showLegend": true, "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull"]}, "tooltip": {"mode": "multi", "sort": "desc"}}
     },
     {
+      "id": 12,
+      "title": "ATA Health Indicators",
+      "description": "Current raw readings, including zero where actually reported. Reallocated sectors/events, pending sectors, offline/reported uncorrectables, end-to-end errors, link CRC errors, spin retries, SSD program/erase failures, and timeouts. Nonzero means investigate, not guaranteed failure. Attribute 188 may pack several timeout fields: its raw number is not a universal event count. Missing rows mean not reported, not zero. OEM attribute names can be generic; verify firmware semantics.",
+      "type": "table",
+      "gridPos": {"x": 0, "y": 28, "w": 24, "h": 10},
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "targets": [{"refId": "A", "expr": "max by (instance, device, attribute_id, attribute_name) (smartctl_device_attribute{instance=~\"$node\",device=~\"$disk\",attribute_value_type=\"raw\",attribute_id=~\"5|10|171|172|181|182|184|187|188|196|197|198|199\",attribute_name=~\"Reallocated_Sector_Ct|Reallocated_Block_Count|Reallocate_NAND_Blk_Cnt|Retired_Block_Count|Spin_Retry_Count|Program_Fail_Count|Program_Fail_Cnt_Total|Erase_Fail_Count|Erase_Fail_Count_Total|End-to-End_Error|Reported_Uncorrect|Command_Timeout|Command_Timeouts|Reallocated_Event_Count|Current_Pending_Sector|Offline_Uncorrectable|UDMA_CRC_Error_Count|CRC_Error_Count|SATA_CRC_Error_Count\"})", "instant": true, "format": "table"}],
+      "fieldConfig": {"defaults": {"decimals": 0, "custom": {"filterable": true}}, "overrides": [{"matcher": {"id": "byName", "options": "Raw Reading"}, "properties": [{"id": "custom.cellOptions", "value": {"type": "color-text"}}, {"id": "thresholds", "value": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 1}]}}]}]},
+      "transformations": [{"id": "organize", "options": {"excludeByName": {"Time": true}, "indexByName": {"instance": 0, "device": 1, "attribute_id": 2, "attribute_name": 3, "Value": 4}, "renameByName": {"instance": "Node", "device": "Device", "attribute_id": "ID", "attribute_name": "Indicator", "Value": "Raw Reading"}}}],
+      "options": {"showHeader": true, "cellHeight": "sm", "sortBy": [{"displayName": "Raw Reading", "desc": true}]}
+    },
+    {
+      "id": 13,
+      "title": "ATA Sector / Block Health Trends",
+      "description": "Raw reallocated sector/block counts (5), reallocation events (196), pending sectors (197), and offline uncorrectables (198). Pending is a current count; others are generally historical. Rising values deserve investigation even while SMART passes. Units differ: do not sum attributes. Missing series are not zero.",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 38, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "targets": [{"refId": "A", "expr": "max by (instance, device, attribute_id, attribute_name) (smartctl_device_attribute{instance=~\"$node\",device=~\"$disk\",attribute_value_type=\"raw\",attribute_id=~\"5|196|197|198\",attribute_name=~\"Reallocated_Sector_Ct|Reallocated_Block_Count|Reallocate_NAND_Blk_Cnt|Retired_Block_Count|Reallocated_Event_Count|Current_Pending_Sector|Offline_Uncorrectable\"})", "legendFormat": "{{instance}} / {{device}} / {{attribute_name}}"}],
+      "fieldConfig": {"defaults": {"min": 0, "decimals": 0, "noValue": "Not reported"}, "overrides": []},
+      "options": {"legend": {"showLegend": true, "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"]}, "tooltip": {"mode": "multi", "sort": "desc"}}
+    },
+    {
+      "id": 14,
+      "title": "ATA Uncorrectable / Data Path Error Trends",
+      "description": "Reported uncorrectables (187), end-to-end integrity errors (184), SATA CRC/link errors (199), and spin retries (10). CRC errors often indicate cabling/backplane/controller problems, not NAND/platter wear. Historical totals need trends and context; unsupported attributes stay absent.",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 38, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "targets": [{"refId": "A", "expr": "max by (instance, device, attribute_id, attribute_name) (smartctl_device_attribute{instance=~\"$node\",device=~\"$disk\",attribute_value_type=\"raw\",attribute_id=~\"10|184|187|199\",attribute_name=~\"Spin_Retry_Count|End-to-End_Error|Reported_Uncorrect|UDMA_CRC_Error_Count|CRC_Error_Count|SATA_CRC_Error_Count\"})", "legendFormat": "{{instance}} / {{device}} / {{attribute_name}}"}],
+      "fieldConfig": {"defaults": {"min": 0, "decimals": 0, "noValue": "Not reported"}, "overrides": []},
+      "options": {"legend": {"showLegend": true, "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"]}, "tooltip": {"mode": "multi", "sort": "desc"}}
+    },
+    {
+      "id": 15,
+      "title": "SSD Program / Erase Failure Trends",
+      "description": "Named program/erase failure totals from ATA 171/172 or 181/182. Different IDs remain separate, never summed. Excludes generic chip counters such as OEM attribute 175, whose packed raw fields may not actually represent program failures. Missing means not reported.",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 46, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "targets": [{"refId": "A", "expr": "max by (instance, device, attribute_id, attribute_name) (smartctl_device_attribute{instance=~\"$node\",device=~\"$disk\",attribute_value_type=\"raw\",attribute_id=~\"171|172|181|182\",attribute_name=~\"Program_Fail_Count|Program_Fail_Cnt_Total|Erase_Fail_Count|Erase_Fail_Count_Total\"})", "legendFormat": "{{instance}} / {{device}} / {{attribute_name}} ({{attribute_id}})"}],
+      "fieldConfig": {"defaults": {"min": 0, "decimals": 0, "noValue": "Not reported"}, "overrides": []},
+      "options": {"legend": {"showLegend": true, "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"]}, "tooltip": {"mode": "multi", "sort": "desc"}}
+    },
+    {
+      "id": 16,
+      "title": "NVMe Available Spare And Threshold",
+      "description": "Available spare is remaining reserved capacity, not lifetime remaining. Investigate when spare falls below the device-reported threshold. Both are percentages; missing means not reported.",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 46, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "targets": [
+        {"refId": "A", "expr": "max by (instance, device) (smartctl_device_available_spare{instance=~\"$node\",device=~\"$disk\"})", "legendFormat": "{{instance}} / {{device}} / available"},
+        {"refId": "B", "expr": "max by (instance, device) (smartctl_device_available_spare_threshold{instance=~\"$node\",device=~\"$disk\"})", "legendFormat": "{{instance}} / {{device}} / threshold"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "decimals": 0, "noValue": "Not reported"}, "overrides": []},
+      "options": {"legend": {"showLegend": true, "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull"]}, "tooltip": {"mode": "multi", "sort": "desc"}}
+    },
+    {
+      "id": 17,
+      "title": "ATA / NVMe Error Log Entries",
+      "description": "ATA recorded errors and NVMe error-information log entries. Separate from media errors: unsupported/invalid commands can also create entries. Nonzero is not proof of media failure. Counters may reset or wrap; inspect device logs for cause. Missing means not reported.",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 54, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "targets": [
+        {"refId": "A", "expr": "max by (instance, device) (smartctl_device_error_log_count{instance=~\"$node\",device=~\"$disk\"})", "legendFormat": "{{instance}} / {{device}} / ATA"},
+        {"refId": "B", "expr": "max by (instance, device) (smartctl_device_num_err_log_entries{instance=~\"$node\",device=~\"$disk\"})", "legendFormat": "{{instance}} / {{device}} / NVMe"}
+      ],
+      "fieldConfig": {"defaults": {"min": 0, "decimals": 0, "noValue": "Not reported"}, "overrides": []},
+      "options": {"legend": {"showLegend": true, "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"]}, "tooltip": {"mode": "multi", "sort": "desc"}}
+    },
+    {
+      "id": 18,
+      "title": "ATA Attributes At Or Below Failure Threshold",
+      "description": "Device-normalized VALUE <= nonzero manufacturer THRESH for the same attribute. Raw error counts may warrant attention long before thresholds trip. Empty means no matching breaches or no threshold telemetry, not proof of health.",
+      "type": "table",
+      "gridPos": {"x": 12, "y": 54, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "targets": [{"refId": "A", "expr": "max by (instance, device, attribute_id, attribute_name) (smartctl_device_attribute{instance=~\"$node\",device=~\"$disk\",attribute_value_type=\"value\"}) <= on (instance, device, attribute_id, attribute_name) (max by (instance, device, attribute_id, attribute_name) (smartctl_device_attribute{instance=~\"$node\",device=~\"$disk\",attribute_value_type=\"thresh\"}) > 0)", "instant": true, "format": "table"}],
+      "fieldConfig": {"defaults": {"decimals": 0, "noValue": "Not reported"}, "overrides": []},
+      "transformations": [{"id": "organize", "options": {"excludeByName": {"Time": true}, "renameByName": {"instance": "Node", "device": "Device", "attribute_id": "ID", "attribute_name": "Attribute", "Value": "Normalized Value"}}}],
+      "options": {"showHeader": true, "cellHeight": "sm"}
+    },
+    {
+      "id": 19,
+      "title": "Rated Host-Write Budget Consumed",
+      "description": "Host bytes written / documented model-specific TBW rating. Currently available for five verified 2 TB SATA SSDs rated at 1,300 decimal TB; GiB write counters are converted to bytes. This is write-budget consumption, NOT NAND wear, remaining life, or failure probability. OEM drives without decoded writes/rating stay absent; missing endurance count is unchanged.",
+      "type": "gauge",
+      "gridPos": {"x": 0, "y": 62, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "targets": [{"refId": "A", "expr": "100 * smartctl:device_host_writes_bytes{instance=~\"$node\",device=~\"$disk\"} / on (instance, device) smartctl:device_rated_host_writes_bytes", "instant": true, "legendFormat": "{{instance}} / {{device}}"}],
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "decimals": 2, "noValue": "Not available", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 75}, {"color": "red", "value": 100}]}}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showThresholdLabels": false, "showThresholdMarkers": true}
+    },
+    {
+      "id": 20,
+      "title": "Verified Host Writes",
+      "description": "Native byte totals or exact-model-qualified Host_Writes_GiB conversion. Only counters with understood units are shown. No write totals are fabricated for OEM drives. Historical host writes measure workload, not remaining NAND life.",
+      "type": "table",
+      "gridPos": {"x": 12, "y": 62, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "targets": [{"refId": "A", "expr": "smartctl:device_host_writes_bytes{instance=~\"$node\",device=~\"$disk\"}", "instant": true, "format": "table"}],
+      "fieldConfig": {"defaults": {}, "overrides": [{"matcher": {"id": "byName", "options": "Host Writes"}, "properties": [{"id": "unit", "value": "decbytes"}, {"id": "decimals", "value": 2}]}]},
+      "transformations": [{"id": "organize", "options": {"excludeByName": {"Time": true, "__name__": true}, "indexByName": {"instance": 0, "device": 1, "Value": 2}, "renameByName": {"instance": "Node", "device": "Device", "Value": "Host Writes"}}}],
+      "options": {"showHeader": true, "cellHeight": "sm"}
+    },
+    {
+      "id": 21,
+      "title": "SSD Average / Maximum Erase Cycles",
+      "description": "Verified raw average/max TLC program-erase cycles (173/168) for supported SATA SSDs. Track growth, not a fabricated percentage: rated cycle limit and firmware semantics are required to estimate NAND wear. OEM Unknown_Attribute 173 and packed Block_Erase_Count 165 are deliberately excluded.",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 70, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "targets": [{"refId": "A", "expr": "smartctl:device_erase_cycles{instance=~\"$node\",device=~\"$disk\"}", "legendFormat": "{{instance}} / {{device}} / {{attribute_name}}"}],
+      "fieldConfig": {"defaults": {"min": 0, "decimals": 0, "noValue": "Not reported"}, "overrides": []},
+      "options": {"legend": {"showLegend": true, "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"]}, "tooltip": {"mode": "multi", "sort": "desc"}}
+    },
+    {
+      "id": 22,
+      "title": "SSD Available Spare Reserve",
+      "description": "Native NVMe spare or exact-model-qualified ATA Available_Reservd_Space (232), in percent. Falling reserve merits investigation; 100% reserve does NOT mean 100% endurance remaining. Packed OEM unused-reserve raw fields are excluded.",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 70, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "targets": [{"refId": "A", "expr": "smartctl:device_spare_percent{instance=~\"$node\",device=~\"$disk\"}", "legendFormat": "{{instance}} / {{device}}"}],
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "decimals": 0, "noValue": "Not reported"}, "overrides": []},
+      "options": {"legend": {"showLegend": true, "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "min"]}, "tooltip": {"mode": "multi", "sort": "asc"}}
+    },
+    {
+      "id": 23,
+      "title": "SSD Grown Bad Blocks",
+      "description": "Verified grown-bad-block counter (170) for supported SATA SSDs. Unlike total bad blocks, this is intended to expose blocks going bad in service rather than factory defects. Watch for growth alongside program/erase failures and reserve loss. Unsupported OEM counters stay absent.",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 78, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "targets": [{"refId": "A", "expr": "smartctl:device_grown_bad_blocks{instance=~\"$node\",device=~\"$disk\"}", "legendFormat": "{{instance}} / {{device}}"}],
+      "fieldConfig": {"defaults": {"min": 0, "decimals": 0, "noValue": "Not reported"}, "overrides": []},
+      "options": {"legend": {"showLegend": true, "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"]}, "tooltip": {"mode": "multi", "sort": "desc"}}
+    },
+    {
+      "id": 24,
+      "title": "ATA Normalized Threshold Headroom",
+      "description": "Current normalized VALUE minus nonzero manufacturer THRESH, per attribute, including OEM SSDs. Zero/negative means threshold reached/breached. These are vendor-specific score points, NOT percent life left; do not compare scales across attributes or drives. Unknown/packed raw fields are not decoded. Watch scores trend toward threshold and inspect sector/error trends even while overall SMART passes.",
+      "type": "timeseries",
+      "gridPos": {"x": 12, "y": 78, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "targets": [{"refId": "A", "expr": "max by (instance, device, attribute_id) (smartctl_device_attribute{instance=~\"$node\",device=~\"$disk\",attribute_value_type=\"value\"}) - on (instance, device, attribute_id) (max by (instance, device, attribute_id) (smartctl_device_attribute{instance=~\"$node\",device=~\"$disk\",attribute_value_type=\"thresh\"}) > 0)", "legendFormat": "{{instance}} / {{device}} / attribute {{attribute_id}}"}],
+      "fieldConfig": {"defaults": {"decimals": 0, "noValue": "Not reported", "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []},
+      "options": {"legend": {"showLegend": true, "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "min"]}, "tooltip": {"mode": "multi", "sort": "asc"}}
+    },
+    {
       "id": 9,
       "title": "Device Inventory",
       "description": "Only panel exposing manufacturer/OEM, model, and serial. Manufacturer is classified from known model patterns; unrecognized models remain Unknown. OEM branding need not identify the original component manufacturer.",
       "type": "table",
-      "gridPos": {"x": 0, "y": 28, "w": 24, "h": 10},
+      "gridPos": {"x": 0, "y": 86, "w": 24, "h": 10},
       "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
       "targets": [{"refId": "A", "expr": "smartctl:device_inventory_info{instance=~\"$node\",device=~\"$disk\"}", "instant": true, "format": "table"}],
       "fieldConfig": {"defaults": {"custom": {"filterable": true}}, "overrides": []},

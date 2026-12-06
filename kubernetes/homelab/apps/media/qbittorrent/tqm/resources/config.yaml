@@ -14,16 +14,18 @@ filters:
     MapHardlinksFor:
       - retag
     ignore:
+      # Uploaded payloads are permanent, even if their tracker unregisters them.
+      - '"upload" in Tags'
       - IsTrackerDown()
       - Downloaded == false && !IsUnregistered()
       - SeedingHours < 26 && !IsUnregistered()
-      - '"upload" in Tags && !IsUnregistered()'
       - '"manual" in Tags && !IsUnregistered()'
     remove:
-      - IsUnregistered()
+      - '!HasAnyTag("upload") && IsUnregistered()'
       # Remove torrents from "lower tier trackers" which are at least 24 days old and have had no activity in the last 14+ days
       - |
         (
+          !HasAnyTag("upload") &&
           HasAnyTag(
             "activity:14d",
             "activity:30d",
@@ -39,6 +41,7 @@ filters:
       # More stringent rules for these trackers (they weren't covered above).
       - |
         (
+          !HasAnyTag("upload") &&
           HasAnyTag(
             "activity:30d",
             "activity:180d"

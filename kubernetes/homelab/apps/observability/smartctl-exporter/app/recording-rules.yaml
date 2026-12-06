@@ -34,6 +34,61 @@ spec:
               ),
               "manufacturer", "HPE (OEM)", "model_name", "MK000480GWTTH"
             )
+    - name: smartctl-exporter.wear-proxies
+      rules:
+        # Exact observed WD Red SA500 2 TB model only. Attribute 241 is GiB,
+        # not sectors; rated TBW uses decimal TB. Do not infer physical wear.
+        # WD product brief 02-01-WW-04-00048-E02 (February 2021), 2 TB column:
+        # https://media.office-partner.de/nxnprod/product-management/products/assets/11974483/datasheets/11974483_PDF_Datenblatt.PDF
+        - record: smartctl:device_host_writes_bytes
+          expr: |-
+            max by (instance, device) (smartctl_device_bytes_written)
+            or
+            (
+              max by (instance, device) (
+                smartctl_device_attribute{
+                  attribute_id="241",attribute_name="Host_Writes_GiB",attribute_value_type="raw"
+                }
+                and on (instance, device)
+                smartctl_device{model_name="WDC  WDS200T1R0A-68A4W0"}
+              ) * 1073741824
+            )
+        - record: smartctl:device_rated_host_writes_bytes
+          expr: |-
+            1300000000000000 * max by (instance, device) (
+              smartctl_device{model_name="WDC  WDS200T1R0A-68A4W0"}
+            )
+        - record: smartctl:device_erase_cycles
+          expr: |-
+            max by (instance, device, attribute_name) (
+              smartctl_device_attribute{
+                attribute_id=~"173|168",
+                attribute_name=~"Average_PE_Cycles_TLC|Maximum_PE_Cycles_TLC",
+                attribute_value_type="raw"
+              }
+              and on (instance, device)
+              smartctl_device{model_name="WDC  WDS200T1R0A-68A4W0"}
+            )
+        - record: smartctl:device_spare_percent
+          expr: |-
+            max by (instance, device) (smartctl_device_available_spare)
+            or
+            max by (instance, device) (
+              smartctl_device_attribute{
+                attribute_id="232",attribute_name="Available_Reservd_Space",attribute_value_type="raw"
+              }
+              and on (instance, device)
+              smartctl_device{model_name="WDC  WDS200T1R0A-68A4W0"}
+            )
+        - record: smartctl:device_grown_bad_blocks
+          expr: |-
+            max by (instance, device) (
+              smartctl_device_attribute{
+                attribute_id="170",attribute_name="Grown_Bad_Blocks",attribute_value_type="raw"
+              }
+              and on (instance, device)
+              smartctl_device{model_name="WDC  WDS200T1R0A-68A4W0"}
+            )
     - name: smartctl-exporter.endurance
       rules:
         # One output per node/device. Prefer native NVMe/SCSI percentages, then
