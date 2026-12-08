@@ -39,6 +39,8 @@ spec:
               QBT_Preferences__WebUI__Username: "admin"
               QBT_Preferences__WebUI__Password_PBKDF2: "@ByteArray(ARQ77eY1NUZaQsuDHbIMCA==:0WMRkYTUWVT9wVvdDtHAjU9b3b7uB8NR1Gur2hmQCvCDpm39Q+PsJRJPaCU51dEiz+dTzh8qbPsL8WkFljQYFQ==)"
               QBT_BitTorrent__Session__DefaultSavePath: "/data/downloads"
+              QBT_BitTorrent__Session__GlobalMaxConnections: 1000
+              QBT_BitTorrent__Session__MaxConnectionsPerTorrent: 50
               QBT_BitTorrent__Session__MaxActiveDownloads: 50
               QBT_BitTorrent__Session__MaxActiveTorrents: 10000
               QBT_BitTorrent__Session__MaxActiveUploads: 50
