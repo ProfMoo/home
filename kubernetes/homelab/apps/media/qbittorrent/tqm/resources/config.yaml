@@ -35,6 +35,7 @@ filters:
             "site:RED",
             "site:OPS",
             "site:ANT",
+            "site:PTP",
           ) &&
           AddedDays > 60
         )
@@ -50,6 +51,7 @@ filters:
             "site:RED",
             "site:OPS",
             "site:ANT",
+            "site:PTP",
           ) &&
           AddedDays > 365
         )

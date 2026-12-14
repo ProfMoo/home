@@ -27,6 +27,10 @@
         - abbr: MTV
           icon: mdi-television
           href: https://morethantv.me/
+    - PassThePopcorn:
+        - abbr: PTP
+          icon: mdi-movie
+          href: https://passthepopcorn.me/
     - Anthelion:
         - abbr: ANT
           icon: mdi-movie
