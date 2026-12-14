@@ -138,7 +138,7 @@ spec:
           runAsNonRoot: true
           runAsUser: 64535
         replicas: 1
-        retention: 14d
+        retention: 60d
         retentionSize: 100GB
         ruleSelectorNilUsesHelmValues: false
         serviceMonitorSelectorNilUsesHelmValues: false

@@ -75,7 +75,7 @@ ipmitool -H 192.168.1.187 -U ADMIN -P ADMIN sensor thresh FAN1 lower 100 100 100
 ipmitool -H 192.168.1.187 -U ADMIN -P ADMIN sensor thresh FAN2 lower 100 100 100
 
 # First zone (the CPU fans and rear fans) - set these to about 2850RPM. Enough to cool, but not too loud.
-ipmitool -H 192.168.1.187 -U ADMIN -P ADMIN raw 0x30 0x70 0x66 0x01 0x00 0x28
+ipmitool -H 192.168.1.187 -U ADMIN -P ADMIN raw 0x30 0x70 0x66 0x01 0x00 0x29
 # Second zone (the four fans in front) - these are super quiet, so we go max speed on this guy.
 # 64 in hex is 100 in decimal, so 0x64 is max fan speed value.
 ipmitool -H 192.168.1.187 -U ADMIN -P ADMIN raw 0x30 0x70 0x66 0x01 0x01 0x64
