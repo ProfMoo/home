@@ -7,7 +7,7 @@ node = "24.24.0"
 markdownlint-cli2 = "0.17.2"
 hadolint = "2.16.1"
 shfmt = "3.15.0"
-python = "3.13.18"
+python = "3.15.3"
 pipx = "1.21.4"
 "pipx:sqlfluff" = "4.6.0"
 
