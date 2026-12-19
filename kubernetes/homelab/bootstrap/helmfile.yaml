@@ -15,7 +15,7 @@ releases:
   - name: cilium
     namespace: cilium
     chart: oci://quay.io/cilium/charts/cilium
-    version: 1.20.5
+    version: 1.20.6
     values:
       - ./values.yaml.gotmpl
     hooks:
@@ -41,7 +41,7 @@ releases:
   - name: coredns
     namespace: kube-system
     chart: oci://ghcr.io/coredns/charts/coredns
-    version: 1.50.9
+    version: 1.50.10
     values: ['./values.yaml.gotmpl']
     needs: ['cilium/cilium']
   - name: spegel
@@ -53,7 +53,7 @@ releases:
   - name: cert-manager
     namespace: cert-manager
     chart: oci://quay.io/jetstack/charts/cert-manager
-    version: v1.21.3
+    version: v1.22.0
     values: ['./values.yaml.gotmpl']
     needs: ['kube-system/spegel']
   - name: flux-operator
