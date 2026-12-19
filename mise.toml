@@ -9,7 +9,7 @@ hadolint = "2.16.1"
 shfmt = "3.15.0"
 python = "3.13.18"
 pipx = "1.21.4"
-"pipx:sqlfluff" = "4.6.0"
+"pipx:sqlfluff" = "4.6.1"
 
 # Infrastructure and cluster operations
 opentofu = "1.13.11"
