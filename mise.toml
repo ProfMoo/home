@@ -12,7 +12,7 @@ pipx = "1.21.4"
 "pipx:sqlfluff" = "4.6.0"
 
 # Infrastructure and cluster operations
-opentofu = "1.13.11"
+opentofu = "1.13.12"
 talosctl = "1.13.10"
 kubectl = "1.36.8"
 krew = "0.5.0"
