@@ -5,5 +5,8 @@ talosconfig
 # MacOS cruft
 .DS_Store
 
+# Local links created by mise-vscode
+.vscode/mise-tools/
+
 # sops
 *.decrypted~*

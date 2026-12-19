@@ -1,5 +1,7 @@
 {
     "recommendations": [
+        "hverlin.mise-vscode",
+        "sqlfluff.vscode-sqlfluff",
         "davidanson.vscode-markdownlint",
         "yzhang.markdown-all-in-one",
         "bierner.markdown-preview-github-styles",

@@ -1,5 +1,23 @@
 {
-    // General editor settings
+    "mise.enable": true,
+    "mise.updateEnvAutomatically": true,
+    "mise.updateEnvAutomaticallyIncludePath": true,
+    "mise.configureExtensionsAutomatically": false,
+    "mise.configureExtensionsIncludeGlobalTools": false,
+    "mise.configureExtensionsUseSymLinks": true,
+    "mise.customBinaryExtensions": [
+        {
+            "extensionId": "sqlfluff.vscode-sqlfluff",
+            "toolSources": [
+                "pipx:sqlfluff"
+            ],
+            "binName": "sqlfluff",
+            "vscodeSetting": {
+                "key": "sqlfluff.executablePath"
+            }
+        }
+    ],
+    "sqlfluff.executablePath": "${workspaceFolder}/.vscode/mise-tools/sqlfluff",
     "editor.formatOnSave": true,
     "editor.formatOnPaste": true,
     "files.associations": {
@@ -7,7 +25,6 @@
         "*.tfvars": "terraform",
         "**/*.json5": "jsonc"
     },
-    // YAML settings
     "[yaml, yml]": {
         "editor.defaultFormatter": "bluebrown.yamlfmt"
     },
@@ -15,26 +32,21 @@
         "-conf",
         ".yamlfmt.yaml"
     ],
-    // Markdown settings
     "[md, markdown]": {
         "editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
     },
     "markdownlint.config": {
         "extends": ".markdownlint-cli2.yaml"
     },
-    // Terraform settings
     "[tf, hcl]": {
         "editor.defaultFormatter": "hashicorp.terraform"
     },
-    // Dockerfile settings
     "[dockerfile]": {
         "editor.defaultFormatter": "ms-azuretools.vscode-docker"
     },
-    // Shell script settings
     "[shellscript, dotenv, ignore, gitignore]": {
         "editor.defaultFormatter": "foxundermoon.shell-format"
     },
-    // YAML schemas
     "yaml.schemas": {
         "kubernetes": [
             "./kubernetes/**/*.yml",
@@ -42,7 +54,6 @@
         ]
     },
     "yaml.schemaStore.enable": true,
-    // Spellcheck settings
     "cSpell.checkOnlyEnabledFileTypes": true,
     "cSpell.enabledFileTypes": {
         "md": true
