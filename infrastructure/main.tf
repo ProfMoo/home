@@ -295,14 +295,14 @@ module "cluster" {
         type              = "4m"
         pre_enrolled_keys = false
       }
-      # pci_devices = [
-      #   {
-      #     mapping = "tesla-t4"
-      #     pcie    = true
-      #     rombar  = false
-      #     xvga    = false # T4 is compute-only, no display outputs
-      #   }
-      # ]
+      pci_devices = [
+        {
+          mapping = "tesla-t4"
+          pcie    = true
+          rombar  = false
+          xvga    = false # T4 is compute-only, no display outputs
+        }
+      ]
 
       # External kubernetes network configuration
       talos_virtual_ip = "192.168.8.99"
