@@ -8,5 +8,6 @@ components:
 resources:
   - ./namespace.yaml
   - ./kserve/ks.yaml
+  - ./models/ks.yaml
   - ./litellm/ks.yaml
   - ./hermes/ks.yaml

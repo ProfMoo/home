@@ -21,8 +21,20 @@ spec:
     extraEnv:
       - name: NVIDIA_VISIBLE_DEVICES
         value: nvidia.com/gpu=all
-    kubernetesDRA:
-      enabled: true
+    config:
+      # Helm replaces the entire metrics list when enabling DRA enrichment.
+      metrics:
+        - name: default
+          file: /etc/dcgm-exporter/chart/metrics/default-counters.csv
+          every: 30s
+          enrichment:
+            kubernetes: auto
+            container: false
+            dra: true
+            hpc_jobs: false
+      sources:
+        dra:
+          mode: kubernetes
     serviceMonitor:
       enabled: true
       interval: 30s

@@ -1,0 +1,91 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/serving.kserve.io/inferenceservice_v1beta1.json
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: qwen3-8b
+  annotations:
+    serving.kserve.io/deploymentMode: Standard
+    serving.kserve.io/autoscalerClass: none
+spec:
+  predictor:
+    labels:
+      drmoo.io/inference-engine: vllm
+    minReplicas: 1
+    maxReplicas: 1
+    # Release the old pod's DRA claim before requesting another 8 GiB.
+    deploymentStrategy:
+      type: Recreate
+    automountServiceAccountToken: false
+    resourceClaims:
+      - name: gpu
+        resourceClaimTemplateName: llm-gpu
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile:
+        type: RuntimeDefault
+    containers:
+      - name: kserve-container
+        image: docker.io/vllm/vllm-openai:v0.35.0@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+        args:
+          - Qwen/Qwen3-8B-AWQ
+          - --revision=4da05a8edb55c6046cce958586c33b61da07bb79
+          - --served-model-name=qwen3-8b
+          - --port=8080
+          # Turing supports FP16, not BF16. Avoid CUDA graph memory overhead.
+          - --dtype=half
+          - --enforce-eager
+          - --max-model-len=8192
+          - --max-num-seqs=2
+          - --max-num-batched-tokens=1024
+          # DRA accounts for VRAM but does not enforce it. Budget 53% of 15 GiB.
+          - --gpu-memory-utilization=0.53
+        env:
+          - name: HOME
+            value: /tmp
+          - name: HF_HOME
+            value: /cache/huggingface
+          - name: VLLM_NO_USAGE_STATS
+            value: "1"
+        ports:
+          - containerPort: 8080
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        resources:
+          claims:
+            - name: gpu
+          requests:
+            cpu: "2"
+            memory: 8Gi
+          limits:
+            memory: 20Gi
+        startupProbe:
+          httpGet: &health
+            path: /health
+            port: 8080
+          periodSeconds: 10
+          failureThreshold: 120
+          timeoutSeconds: 5
+        readinessProbe:
+          httpGet: *health
+          periodSeconds: 10
+          timeoutSeconds: 5
+        volumeMounts:
+          - name: model-cache
+            mountPath: /cache
+          - name: shm
+            mountPath: /dev/shm
+    volumes:
+      - name: model-cache
+        persistentVolumeClaim:
+          claimName: model-cache
+      - name: shm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 2Gi
