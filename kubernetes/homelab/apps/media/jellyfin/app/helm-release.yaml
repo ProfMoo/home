@@ -6,6 +6,9 @@ metadata:
   name: jellyfin
 spec:
   interval: 1h
+  dependsOn:
+    - name: nvidia-dra-driver
+      namespace: base
   chartRef:
     kind: OCIRepository
     name: app-template
@@ -44,6 +47,8 @@ spec:
               readOnlyRootFilesystem: true
               capabilities: {drop: ["ALL"]}
             resources:
+              claims:
+                - name: gpu
               requests:
                 cpu: 4
                 memory: 6Gi
@@ -51,6 +56,11 @@ spec:
                 cpu: 16
                 memory: 12Gi
     defaultPodOptions:
+      nodeSelector:
+        drmoo.io/gpu: nvidia-t4
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: jellyfin-gpu
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

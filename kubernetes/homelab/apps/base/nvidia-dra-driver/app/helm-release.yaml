@@ -16,6 +16,10 @@ spec:
   values:
     # DRA is the sole GPU allocator; no legacy device plugin runs here.
     gpuResourcesEnabledOverride: true
+    # Account for independent claims by requested VRAM; no hardware isolation.
+    featureGates:
+      ConsumableShares: true
+    consumableShares: memory
     nvidiaDriverRoot: /usr/local
     nvidiaCDIHookPath: /usr/local/bin/nvidia-cdi-hook
     resources:
