@@ -1,6 +1,20 @@
 ---
 # LiteLLM config docs: https://docs.litellm.ai/docs/proxy/configs
 model_list:
+  - model_name: qwen3-8b
+    model_info:
+      max_input_tokens: 65536
+      max_output_tokens: 4096
+      supports_function_calling: true
+    litellm_params:
+      model: openai/qwen3-8b
+      api_base: http://qwen3-8b-predictor.ai.svc.cluster.local/v1
+      # The local server has no auth. Never forward the upstream OpenAI key.
+      api_key: "local"
+      drop_params: true
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: false
   - model_name: gpt-5.5
     litellm_params:
       model: openai/gpt-5.5

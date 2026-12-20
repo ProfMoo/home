@@ -6,10 +6,26 @@ metadata:
   name: dcgm-exporter-rules
 spec:
   groups:
+    # Dashboard 12239 (rev 2) expects the pre-4.10 names and units. Each DRA
+    # claim gets a copy of the physical counters; keep one series per GPU.
+    - name: nvidia-gpu.dashboard
+      rules:
+        - record: DCGM_FI_DEV_GPU_TEMP
+          expr: max by (job, instance, gpu, UUID) (DCGM_FI_DEV_GPU_TEMP_CELSIUS{job="dcgm-exporter"})
+        - record: DCGM_FI_DEV_POWER_USAGE
+          expr: max by (job, instance, gpu, UUID) (DCGM_FI_DEV_BOARD_POWER_WATTS{job="dcgm-exporter"})
+        - record: DCGM_FI_DEV_SM_CLOCK
+          expr: max by (job, instance, gpu, UUID) (DCGM_FI_DEV_SM_CLOCK_HERTZ{job="dcgm-exporter"}) / 1e6
+        - record: DCGM_FI_DEV_GPU_UTIL
+          expr: max by (job, instance, gpu, UUID) (DCGM_FI_DEV_GPU_UTIL_RATIO{job="dcgm-exporter"}) * 100
+        - record: DCGM_FI_DEV_FB_USED
+          expr: max by (job, instance, gpu, UUID) (DCGM_FI_DEV_FB_USED_BYTES{job="dcgm-exporter"}) / 1024 / 1024
+        - record: DCGM_FI_PROF_PIPE_TENSOR_ACTIVE
+          expr: max by (job, instance, gpu, UUID) (DCGM_FI_PROF_TENSOR_UTIL_RATIO{job="dcgm-exporter"})
     - name: nvidia-gpu.rules
       rules:
         - alert: GPUHighTemperature
-          expr: DCGM_FI_DEV_GPU_TEMP{job="dcgm-exporter"} >= 85
+          expr: max by (UUID) (DCGM_FI_DEV_GPU_TEMP_CELSIUS{job="dcgm-exporter"}) >= 85
           for: 5m
           annotations:
             summary: GPU {{ $labels.UUID }} at or above 85°C for 5 minutes
@@ -17,8 +33,8 @@ spec:
             severity: critical
         - alert: GPUHighMemoryUsage
           expr: |-
-            DCGM_FI_DEV_FB_USED{job="dcgm-exporter"}
-              / (DCGM_FI_DEV_FB_USED{job="dcgm-exporter"} + DCGM_FI_DEV_FB_FREE{job="dcgm-exporter"}) > 0.95
+            max by (UUID) (DCGM_FI_DEV_FB_USED_BYTES{job="dcgm-exporter"})
+              / max by (UUID) (DCGM_FI_DEV_FB_CAPACITY_BYTES{job="dcgm-exporter"}) > 0.95
           for: 10m
           annotations:
             summary: GPU {{ $labels.UUID }} above 95% VRAM usage for 10 minutes
@@ -27,14 +43,16 @@ spec:
         - alert: GPUDriverError
           # XID is the last error code, not a cumulative error count.
           expr: |-
-            DCGM_FI_DEV_XID_ERRORS{job="dcgm-exporter"} != 0
-              and changes(DCGM_FI_DEV_XID_ERRORS{job="dcgm-exporter"}[5m]) > 0
+            max by (UUID) (DCGM_FI_DEV_XID_ERROR{job="dcgm-exporter"} > 0)
+              unless
+            (max by (UUID) (DCGM_FI_DEV_XID_ERROR{job="dcgm-exporter"})
+              == max by (UUID) (DCGM_FI_DEV_XID_ERROR{job="dcgm-exporter"} offset 5m))
           annotations:
             summary: GPU {{ $labels.UUID }} reported NVIDIA XID {{ $value }}
           labels:
             severity: critical
         - alert: GPUExporterDown
-          expr: absent(DCGM_FI_DEV_GPU_TEMP{job="dcgm-exporter"})
+          expr: absent(DCGM_FI_DEV_GPU_TEMP_CELSIUS{job="dcgm-exporter"})
           for: 5m
           annotations:
             summary: No NVIDIA GPU temperature metrics received for 5 minutes

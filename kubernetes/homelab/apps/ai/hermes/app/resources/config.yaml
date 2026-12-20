@@ -10,6 +10,11 @@ providers:
   litellm:
     base_url: http://litellm.ai.svc.cluster.local:4000/v1
     api_key: ${LITELLM_MASTER_KEY}
+    models:
+      gpt-5.5: {}
+      claude-opus-4.6: {}
+      qwen3-8b:
+        context_length: 65536
 toolsets:
   - hermes-cli
 terminal:
