@@ -1,3 +1,12 @@
+locals {
+  # Talos Image Factory: both profiles include iscsi-tools and qemu-guest-agent.
+  talos_schematics = {
+    standard = "dc7b152cb3ea99b821fcb7340ce7168313ce393d663740b791c36f6e95fc8586"
+    # Adds nonfree-kmod-nvidia-production and nvidia-container-toolkit-production.
+    nvidia = "4392dfdeec70a2d7f294c51508ac5b05977272ae5a2ea7c0c0b5288e0e34317d"
+  }
+}
+
 # Generate a client certificate signed by the Talos OS CA from SOPS.
 # This is needed instead of talos_machine_secrets, which would generate new secrets.
 # https://registry.terraform.io/providers/siderolabs/talos/latest/docs/resources/machine_secrets

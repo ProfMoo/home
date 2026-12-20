@@ -320,6 +320,7 @@ module "cluster" {
         "drmoo.io/role" : "worker"
         "drmoo.io/zone" : "pve5"
         "drmoo.io/storage" : "rook-osd-node"
+        # nvidia-* selects the Talos installer with NVIDIA drivers and toolkit.
         "drmoo.io/gpu" : "nvidia-t4"
       }
     }

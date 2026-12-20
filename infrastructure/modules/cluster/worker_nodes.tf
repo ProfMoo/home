@@ -38,10 +38,17 @@ data "sops_file" "talos_secrets" {
 }
 
 locals {
+  nvidia_gpu = {
+    for key, node in var.worker_nodes : key => startswith(lookup(node.kubernetes_node_labels, "drmoo.io/gpu", ""), "nvidia-")
+  }
+
   worker_node_configs = {
     for key, node in var.worker_nodes : node.name => templatefile(
       "configs/worker.yaml",
       {
+        nvidia_gpu      = local.nvidia_gpu[key]
+        talos_schematic = local.nvidia_gpu[key] ? local.talos_schematics.nvidia : local.talos_schematics.standard
+
         node_type    = "worker",
         proxmox_node = node.proxmox_node_name
 

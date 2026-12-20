@@ -29,6 +29,8 @@ locals {
     for key, node in var.control_plane : node.name => templatefile(
       "configs/controlplane.yaml",
       {
+        talos_schematic = local.talos_schematics.standard
+
         node_type    = "controlplane",
         proxmox_node = node.proxmox_node_name
 

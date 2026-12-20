@@ -98,12 +98,7 @@ machine:
     # If you then upgrade the k8s nodes to 1.12.8 (from Tuppr or manual upgrade), this config's value stays at 1.12.7, but a k8s node restart would stay at 1.12.8.
     #
     # Docs: https://www.talos.dev/v1.9/learn-more/image-factory/
-    # Adjust this image to either 1. install new extensions and/or 2. upgrade Talos
-    # 1. Go to https://factory.talos.dev/ and generate a new path
-    # 2. Options are 'bare-metal' with no secure boot.
-    # 3. Extensions: 'iscsi-tools' and 'qemu-guest-agent' are required.
-    # 2. Pass in a different 'talos_version'
-    image: factory.talos.dev/metal-installer/dc7b152cb3ea99b821fcb7340ce7168313ce393d663740b791c36f6e95fc8586:v1.13.10
+    image: factory.talos.dev/metal-installer/${talos_schematic}:v1.13.10
      # Giving a consistent disk location for the install.
      # The Proxmox VM has scsi0 set as the first boot device.
     disk: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi0

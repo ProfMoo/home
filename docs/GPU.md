@@ -296,8 +296,8 @@ In `infrastructure/main.tf`, update the moody-good worker node:
     }
   ]
 
-      talos_version      = "1.13.0" # Use your exact Talos 1.13 patch version
-      kubernetes_version = "1.37.0"
+  talos_version      = "1.13.0" # Use your exact Talos 1.13 patch version
+  kubernetes_version = "1.37.0"
 
   talos_virtual_ip = "192.168.8.99"
 
