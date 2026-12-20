@@ -26,9 +26,17 @@ spec:
               iDRAC CPU sensor {{ $labels.name }} for {{ $labels.instance }} is higher than 75C
           labels:
             severity: critical
+        - alert: IDRACGPUHighTemperature
+          expr: |-
+            idrac_sensors_temperature{job="idrac-exporter",name=~"GPU[0-9]+ Temp"} > 92
+          annotations:
+            summary: >-
+              iDRAC GPU sensor {{ $labels.name }} for {{ $labels.instance }} is higher than 92C
+          labels:
+            severity: critical
         - alert: IDRACComponentHighTemperature
           expr: |-
-            idrac_sensors_temperature{job="idrac-exporter",name!~"CPU[0-9]+ Temp|System Temp"} > 80
+            idrac_sensors_temperature{job="idrac-exporter",name!~"(CPU|GPU)[0-9]+ Temp|System Temp"} > 80
           for: 10m
           annotations:
             summary: >-

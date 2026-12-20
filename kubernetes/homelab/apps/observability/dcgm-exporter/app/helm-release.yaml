@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: dcgm-exporter
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: dcgm-exporter
+      version: 4.8.4
+      sourceRef:
+        kind: HelmRepository
+        name: dcgm-exporter
+  values:
+    # Observe all local GPUs without reserving one from DRA.
+    runtimeClassName: nvidia
+    nodeSelector:
+      drmoo.io/gpu: nvidia-t4
+    extraEnv:
+      - name: NVIDIA_VISIBLE_DEVICES
+        value: nvidia.com/gpu=all
+    kubernetesDRA:
+      enabled: true
+    serviceMonitor:
+      enabled: true
+      interval: 30s

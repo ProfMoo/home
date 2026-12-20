@@ -1,0 +1,42 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: dcgm-exporter-rules
+spec:
+  groups:
+    - name: nvidia-gpu.rules
+      rules:
+        - alert: GPUHighTemperature
+          expr: DCGM_FI_DEV_GPU_TEMP{job="dcgm-exporter"} >= 85
+          for: 5m
+          annotations:
+            summary: GPU {{ $labels.UUID }} at or above 85°C for 5 minutes
+          labels:
+            severity: critical
+        - alert: GPUHighMemoryUsage
+          expr: |-
+            DCGM_FI_DEV_FB_USED{job="dcgm-exporter"}
+              / (DCGM_FI_DEV_FB_USED{job="dcgm-exporter"} + DCGM_FI_DEV_FB_FREE{job="dcgm-exporter"}) > 0.95
+          for: 10m
+          annotations:
+            summary: GPU {{ $labels.UUID }} above 95% VRAM usage for 10 minutes
+          labels:
+            severity: critical
+        - alert: GPUDriverError
+          # XID is the last error code, not a cumulative error count.
+          expr: |-
+            DCGM_FI_DEV_XID_ERRORS{job="dcgm-exporter"} != 0
+              and changes(DCGM_FI_DEV_XID_ERRORS{job="dcgm-exporter"}[5m]) > 0
+          annotations:
+            summary: GPU {{ $labels.UUID }} reported NVIDIA XID {{ $value }}
+          labels:
+            severity: critical
+        - alert: GPUExporterDown
+          expr: absent(DCGM_FI_DEV_GPU_TEMP{job="dcgm-exporter"})
+          for: 5m
+          annotations:
+            summary: No NVIDIA GPU temperature metrics received for 5 minutes
+          labels:
+            severity: critical

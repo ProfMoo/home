@@ -8,6 +8,7 @@ components:
 resources:
   - ./namespace.yaml
   - ./metrics-server/ks.yaml
+  - ./nvidia-dra-driver/ks.yaml
   - ./reloader/ks.yaml
   - ./cert-approver/ks.yaml
   - ./external-secrets/ks.yaml
