@@ -7,5 +7,6 @@ components:
   - ../../common/all-namespaces
 resources:
   - ./namespace.yaml
+  - ./kserve/ks.yaml
   - ./litellm/ks.yaml
   - ./hermes/ks.yaml

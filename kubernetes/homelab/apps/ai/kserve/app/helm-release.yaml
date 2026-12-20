@@ -1,0 +1,35 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kserve-crd
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: kserve-crd
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kserve-resources
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: kserve-resources
+  dependsOn:
+    - name: kserve-crd
+    - name: cert-manager
+      namespace: cert-manager
+  values:
+    kserve:
+      certManager:
+        enabled: true
+      controller:
+        deploymentMode: Standard
+        gateway:
+          # LiteLLM connects directly to predictor Services inside the cluster.
+          disableIngressCreation: true
