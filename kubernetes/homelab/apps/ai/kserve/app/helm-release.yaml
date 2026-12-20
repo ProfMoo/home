@@ -33,3 +33,4 @@ spec:
         gateway:
           # LiteLLM connects directly to predictor Services inside the cluster.
           disableIngressCreation: true
+          disableIstioVirtualHost: true
