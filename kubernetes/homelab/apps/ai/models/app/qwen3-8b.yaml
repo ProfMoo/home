@@ -64,6 +64,7 @@ spec:
             cpu: "2"
             memory: 8Gi
           limits:
+            cpu: "4"
             memory: 20Gi
         startupProbe:
           httpGet: &health
