@@ -7,3 +7,4 @@ resources:
   - ./gpu-resource-claim-template.yaml
   - ./qwen3-8b.yaml
   - ./pod-monitor.yaml
+  - ./grafana-dashboard.yaml
