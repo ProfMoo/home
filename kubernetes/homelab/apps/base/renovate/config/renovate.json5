@@ -16,6 +16,16 @@
     "github>ProfMoo/home//kubernetes/homelab/apps/base/renovate/config/grafanaDashboards.json5"
   ],
   "dependencyDashboardTitle": "Renovate Dashboard 🤖",
+  "packageRules": [
+    {
+      "matchManagers": [
+        "mise"
+      ],
+      "groupName": "local",
+      "semanticCommitScope": "local",
+      "commitMessagePrefix": null
+    }
+  ],
   "platformAutomerge": true,
   "automergeSchedule": [
     "at any time"
