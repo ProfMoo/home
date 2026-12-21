@@ -15,3 +15,55 @@ spec:
   datasources:
     - inputName: DS_PROMETHEUS
       datasourceName: Prometheus
+  # Insert below the summary in dashboard 24756 rev 1, after datasource substitution.
+  patch:
+    scripts:
+      - |-
+        def rate_sum($metric):
+          "sum(rate(vllm:\($metric){model_name=\"$model_name\"}[5m]))";
+        def ratio($num; $den):
+          "\(rate_sum($num)) / (\(rate_sum($den)) > 0)";
+        def target($ref; $label; $expr):
+          {refId: $ref, legendFormat: $label, expr: $expr, range: true};
+        def latency($metric):
+          [target("A"; "Average"; ratio($metric + "_sum"; $metric + "_count")),
+           target("B"; "P50"; "histogram_quantile(0.5, sum by (le) (rate(vllm:\($metric)_bucket{model_name=\"$model_name\"}[5m])))"),
+           target("C"; "P95"; "histogram_quantile(0.95, sum by (le) (rate(vllm:\($metric)_bucket{model_name=\"$model_name\"}[5m])))")];
+        def panel($id; $title; $description; $x; $y; $w; $unit; $targets):
+          {
+            id: $id, type: "timeseries", title: $title, description: $description,
+            gridPos: {x: $x, y: $y, w: $w, h: 8},
+            fieldConfig: {defaults: {unit: $unit, min: 0}, overrides: []},
+            options: {legend: {displayMode: "list", placement: "bottom", calcs: ["lastNotNull"]},
+                      tooltip: {mode: "multi"}},
+            targets: $targets
+          };
+        (.panels[] | select(.id == 301) | .datasource) as $ds |
+        ([
+          panel(151; "Generation Speed (tok/s)";
+            "Output tokens per second during decoding, excluding the first token, queueing, prefill and idle time.";
+            0; 8; 12; "suffix:tok/s";
+            [target("A"; "Decode"; ratio("inter_token_latency_seconds_count"; "inter_token_latency_seconds_sum"))]),
+          panel(152; "Prefill Speed (tok/s)";
+            "New prompt tokens computed per second of prefill. Cached prefix tokens are excluded.";
+            12; 8; 12; "suffix:tok/s";
+            [target("A"; "Prefill"; ratio("request_prefill_kv_computed_tokens_sum"; "request_prefill_time_seconds_sum"))]),
+          panel(153; "Time to First Token";
+            "Time from arrival at vLLM through queueing and prefill to the first token.";
+            0; 16; 8; "s"; latency("time_to_first_token_seconds")),
+          panel(154; "Queue Wait Time";
+            "Time requests spend waiting for the vLLM scheduler before processing.";
+            8; 16; 8; "s"; latency("request_queue_time_seconds")),
+          panel(155; "Average Context Length";
+            "Mean input tokens per request, including cached prefixes and excluding generated tokens.";
+            16; 16; 8; "suffix:tokens";
+            [target("A"; "Input"; ratio("request_prompt_tokens_sum"; "request_prompt_tokens_count"))])
+        ] | map(.datasource = $ds | .targets[].datasource = $ds)) as $charts |
+        (.panels[] | select(.id == 200) | .gridPos.y) as $start |
+        .panels = (
+          [.panels[] | select(.gridPos.y < 7)] +
+          [{id: 150, type: "row", title: "Inference Performance (5m)", collapsed: false,
+            panels: [], gridPos: {x: 0, y: 7, w: 24, h: 1}}] +
+          $charts +
+          [.panels[] | select(.gridPos.y >= $start) | .gridPos.y += (24 - $start)]
+        )
