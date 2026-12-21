@@ -55,6 +55,15 @@ spec:
             value: /tmp
           - name: HF_HOME
             value: /cache/huggingface
+          # Reuse compiled kernels and graphs across pod replacements.
+          - name: TRITON_CACHE_DIR
+            value: /cache/triton
+          - name: TORCHINDUCTOR_CACHE_DIR
+            value: /cache/torchinductor
+          - name: CUDA_CACHE_PATH
+            value: /cache/cuda
+          - name: VLLM_CACHE_ROOT
+            value: /cache/vllm
           - name: VLLM_NO_USAGE_STATS
             value: "1"
         ports:
