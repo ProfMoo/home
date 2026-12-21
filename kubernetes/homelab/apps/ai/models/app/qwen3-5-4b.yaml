@@ -47,7 +47,7 @@ spec:
           - --max-model-len=65536
           - --attention-backend=TRITON_ATTN
           - --max-num-seqs=1
-          - --max-num-batched-tokens=2048
+          - --max-num-batched-tokens=1024
           # vLLM sees 14.56 GiB usable; target ~9.9 GiB alongside Jellyfin.
           - --gpu-memory-utilization=0.68
         env:
