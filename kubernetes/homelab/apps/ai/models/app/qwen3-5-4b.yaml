@@ -40,9 +40,9 @@ spec:
           - --enable-auto-tool-choice
           - --tool-call-parser=qwen3_coder
           - --reasoning-parser=qwen3
-          # Turing supports FP16, not BF16. Avoid CUDA graph memory overhead.
+          # Turing supports FP16. Limit CUDA graph capture to single-request decode.
           - --dtype=half
-          - --enforce-eager
+          - --max-cudagraph-capture-size=1
           # Hermes requires >=64,000 tokens. Only eight layers need full attention KV.
           - --max-model-len=65536
           - --attention-backend=TRITON_ATTN
