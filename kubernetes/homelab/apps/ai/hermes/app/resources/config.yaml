@@ -13,7 +13,7 @@ providers:
     models:
       gpt-5.5: {}
       claude-opus-4.6: {}
-      qwen3-8b:
+      qwen3.5-4b:
         context_length: 65536
 toolsets:
   - hermes-cli

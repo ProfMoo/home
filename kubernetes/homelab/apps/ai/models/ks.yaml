@@ -16,7 +16,7 @@ spec:
   healthChecks:
     - apiVersion: serving.kserve.io/v1beta1
       kind: InferenceService
-      name: qwen3-8b
+      name: qwen3-5-4b
       namespace: *namespace
   path: ./kubernetes/homelab/apps/ai/models/app
   prune: true

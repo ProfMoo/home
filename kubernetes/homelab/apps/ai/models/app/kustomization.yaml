@@ -5,6 +5,6 @@ kind: Kustomization
 resources:
   - ./pvc.yaml
   - ./gpu-resource-claim-template.yaml
-  - ./qwen3-8b.yaml
+  - ./qwen3-5-4b.yaml
   - ./pod-monitor.yaml
   - ./grafana-dashboard.yaml

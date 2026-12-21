@@ -21,7 +21,7 @@ kubectl -n ai exec -it deploy/hermes -- hermes chat
 Start a fresh session with local Qwen through LiteLLM:
 
 ```sh
-kubectl -n ai exec -it deploy/hermes -c app -- hermes chat --provider custom:litellm --model qwen3-8b
+kubectl -n ai exec -it deploy/hermes -c app -- hermes chat --provider custom:litellm --model qwen3.5-4b
 ```
 
 Use `/model` in an existing session to switch models. Qwen's 65,536-token window includes the system prompt, tool definitions, conversation and reply.
