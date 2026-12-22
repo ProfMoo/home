@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: agents
+resources:
+  - https://github.com/kubernetes-sigs/agent-sandbox/releases/download/v1.0.15/sandbox-with-extensions.yaml
+patches:
+  # The parent Kustomization owns the agents namespace.
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: agent-sandbox-system
+  # Kustomize's namespace transformer only rewrites default SA subjects.
+  - target:
+      kind: ClusterRoleBinding
+      name: agent-sandbox-controller(-extensions)?
+    patch: |-
+      - op: replace
+        path: /subjects/0/namespace
+        value: agents

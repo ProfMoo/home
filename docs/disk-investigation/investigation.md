@@ -11,14 +11,14 @@ Worker nodes occasionally become overwhelmed and go unreachable. The crash manif
 ### Proxmox Hypervisors
 
 | Hypervisor | Physical CPUs | Physical RAM | Nodes Hosted |
-|------------|--------------|--------------|--------------|
+| ------------ | -------------- | -------------- | -------------- |
 | **pve** | unknown | unknown | porter-robinson, fox-stevenson, skrillex, mat-zo |
 | **pve5** | 56 cores | 256GB | fred-again, moody-good |
 
 ### VM Specifications
 
 | Node | Role | vCPUs | RAM | OS Disk | Storage Disks | Hypervisor |
-|------|------|-------|-----|---------|---------------|------------|
+| ------ | ------ | ------- | ----- | --------- | --------------- | ------------ |
 | porter-robinson | control-plane | 3 | 8GB | 50GB (disk2) | none | pve |
 | fox-stevenson | control-plane | 3 | 8GB | 50GB (disk1) | none | pve |
 | fred-again | control-plane | 3 | 8GB | 450GB (disk2) | none | pve5 |
@@ -166,7 +166,7 @@ iostat -x 1 5
 ## Current Status (2026-01-28): STABLE
 
 | Node | Role | CPU% | Memory% | Status |
-|------|------|------|---------|--------|
+| ------ | ------ | ------ | --------- | -------- |
 | porter-robinson | control-plane | 36% | 89% | High memory |
 | fox-stevenson | control-plane | 33% | 66% | OK |
 | fred-again | control-plane | 13% | 82% | High memory |
@@ -201,7 +201,7 @@ Node crashes are still occurring. To identify the offending workload, moody-good
 ### Current Node State
 
 | Node | Role | CPU% | Memory% | Status |
-|------|------|------|---------|--------|
+| ------ | ------ | ------ | --------- | -------- |
 | porter-robinson | control-plane | 29% | 57% | OK |
 | fox-stevenson | control-plane | 48% | 80% | High memory |
 | fred-again | control-plane | 15% | 69% | OK |

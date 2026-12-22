@@ -35,7 +35,7 @@ This directory houses the code that transforms raw bare-metal machines into func
     talosctl apply-config -n skrillex --file ./nodes/skrillex.yaml
     ```
 
-5. Follow the Kubernetes bootstrapping steps defined [here](../kubernetes/README.md#bootstrapping)
+5. Follow the [Kubernetes bootstrapping steps](../kubernetes/README.md#bootstrapping).
 
 ## Operations
 
@@ -142,11 +142,11 @@ Can perform a rolling upgrade with the OpenTofu provider and a standard OpenTofu
 
 ### Upgrading Talos
 
-The Talos OpenTofu provider is relatively under-featured for upgrades ([Example of lack of features here](https://github.com/siderolabs/terraform-provider-talos/issues/140#issue-2055027252)). So it's best to use `talosctl` and follow the more production-ready upgrade path [here](https://www.talos.dev/v1.9/talos-guides/upgrading-talos/).
+The Talos OpenTofu provider has [limited upgrade support](https://github.com/siderolabs/terraform-provider-talos/issues/140#issue-2055027252). Use `talosctl` and follow the [Talos upgrade guide](https://www.talos.dev/v1.9/talos-guides/upgrading-talos/).
 
 ### Upgrading Talos-Controlled, Kubernetes-State-Managed Resources
 
-There are some Kubernetes configurations, such as the `kube-proxy` configuration, which `talosctl` manages but only touches during Kubernetes bootstraps/upgrades. [Here](https://github.com/siderolabs/talos/discussions/7835) is a good example. To update a resource whose state is entirely within Kubernetes, but the config is managed via Talos, refer to the [upgrading Kubernetes section](#upgrading-kubernetes) above
+`talosctl` manages some Kubernetes settings, such as the [`kube-proxy` configuration](https://github.com/siderolabs/talos/discussions/7835), only during bootstrap and upgrades. To update these resources, follow the [Kubernetes upgrade steps](#upgrading-kubernetes) above.
 
 ### Upgrading Multiple Version Of Talos of Kubernetes At Once
 

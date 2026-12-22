@@ -25,7 +25,7 @@ single stack trace available at the time.
 ### Three stalls, three different stacks
 
 | Date | Stuck CPU was running | Subsystem |
-|------|----------------------|-----------|
+| ------ | ---------------------- | ----------- |
 | 2026-02-12 10:54 / 11:24 | `tail_handle_snat_fwd_ipv4` | Cilium BPF SNAT |
 | 2026-04-25 22:22 (cpu=2) | `update_sd_lb_stats` -> `sched_balance_domains` | Kernel scheduler |
 | 2026-04-25 22:22 (cpu=3) | `queued_spin_lock_slowpath` -> `rcu_report_qs_rdp` | RCU per-CPU spinlock |
@@ -126,7 +126,7 @@ the stalled CPU happened to be doing when the grace-period deadline expired.
 ## Why other nodes are fine
 
 | VM | vCPU | RAM | Fits one NUMA node? | Stalls? |
-|----|------|-----|---------------------|---------|
+| ---- | ------ | ----- | --------------------- | --------- |
 | moody-good | 50 | 238G | **No** (cpu and mem both exceed) | Yes |
 | mat-zo | 15 | 80G | Yes | No |
 | skrillex | 15 | 80G | Yes | No |
@@ -158,7 +158,7 @@ this theory is wrong and a different mechanism is at play.
 `infrastructure/main.tf` — moody-good resized:
 
 | Field | Before | After |
-|-------|--------|-------|
+| --- | --- | --- |
 | cpu_cores | 50 | 16 |
 | memory | 243712 (238 GB) | 102400 (100 GB) |
 

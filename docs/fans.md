@@ -87,7 +87,7 @@ After doing this (still have old PSU and no CPU fan). Currently @ avg ~56dB on w
 
 ## PSU
 
-Good resource on Supermicro PSUs [here](https://www.supermicro.com/en/support/resources/pws).
+See [Supermicro's power supply reference](https://www.supermicro.com/en/support/resources/pws).
 
 I have `1PWS-1K02A-1R` in my machine. It's kinda loud, but honestly OK. I think the front and CPU fans are of bigger importance.
 

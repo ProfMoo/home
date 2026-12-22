@@ -74,7 +74,7 @@ For this hyperconverged route, I might consider using [Harvester](https://github
 
 ## Secrets
 
-I use [`sops`](https://github.com/getsops/sops) to manage secrets in a GitOps way. There's a good overview of sops [here](https://blog.gitguardian.com/a-comprehensive-guide-to-sops/).
+I use [`sops`](https://github.com/getsops/sops) to manage secrets in GitOps. See [GitGuardian's guide to SOPS](https://blog.gitguardian.com/a-comprehensive-guide-to-sops/).
 
 ### Kustomization Wait & DependOn
 
