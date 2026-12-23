@@ -1,0 +1,100 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: opencode-smoke
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 180
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opencode-smoke
+    spec:
+      runtimeClassName: gvisor
+      serviceAccountName: opencode
+      automountServiceAccountToken: false
+      enableServiceLinks: true
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: check-network
+          image: docker.io/library/python:3.14-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193
+          securityContext: &restricted
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          command: ["python", "-c"]
+          args:
+            - |
+              import os, socket
+
+              with socket.create_connection(("litellm.ai.svc.cluster.local.", 4000), timeout=5):
+                  print("LiteLLM reachable")
+
+              # Service links give us the ClusterIPs without relying on denied DNS queries.
+              for name, host, port in [
+                  ("Kubernetes API", os.environ["KUBERNETES_SERVICE_HOST"], 443),
+                  ("controller metrics", os.environ["AGENT_SANDBOX_CONTROLLER_SERVICE_HOST"], 8080),
+                  ("public internet", "1.1.1.1", 443),
+              ]:
+                  try:
+                      with socket.create_connection((host, port), timeout=3):
+                          raise SystemExit(f"Unexpected access to {name}")
+                  except TimeoutError:
+                      print(f"{name}: connection timed out as expected")
+      containers:
+        - name: opencode
+          image: ghcr.io/anomalyco/opencode:2.6.6@sha256:26b99bad81464381a53abfc5abc4e958432b6e28479a7fd8bf916099cd303263
+          securityContext: *restricted
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          env:
+            - name: HOME
+              value: /tmp
+          workingDir: /tmp
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              test ! -e /var/run/secrets/kubernetes.io/serviceaccount/token
+              opencode --version
+              export OPENCODE_PASSWORD="$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+              test -n "$OPENCODE_PASSWORD"
+              opencode serve --hostname 127.0.0.1 --port 4096 &
+              pid=$!
+              trap 'kill "$pid" 2>/dev/null || true' EXIT
+              for i in $(seq 1 60); do
+                kill -0 "$pid"
+                if wget -q -T 2 -O /dev/null "http://opencode:$OPENCODE_PASSWORD@127.0.0.1:4096/api/info"; then
+                  echo "OpenCode API ready under gVisor"
+                  exit 0
+                fi
+                sleep 1
+              done
+              exit 1
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 512Mi
