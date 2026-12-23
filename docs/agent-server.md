@@ -72,9 +72,13 @@ Secrets.
 - Define `SandboxTemplate/opencode` with a pinned OpenCode V2 image, the
   verified runtime, development tools, and read-only configuration mounts.
   Manage `AGENTS.md` and `opencode.json` in Git through ConfigMaps.
-- Configure the existing LiteLLM gateway with a dedicated key limited to
-  the local model. Disable external fallback and manage credentials through
-  the repository's encrypted secret workflow.
+- For the single trusted prototype, External Secrets mounts the existing
+  LiteLLM master key from Bitwarden. OpenCode lists only the two local Qwen
+  aliases, but anyone with shell access can use the key directly for paid
+  models and administrative requests. Replace it with scoped access before
+  allowing untrusted tasks or additional users. External Secrets generates a
+  separate OpenCode server password once. Both credentials are shared by
+  claims from this template.
 - Define `SandboxWarmPool/opencode` with `sandboxTemplateRef.name: opencode`
   and `replicas: 0`. Verify cold provisioning with the pinned controller.
   Zero refers to spare environments; the primary claim stays active.
@@ -82,8 +86,10 @@ Secrets.
   Use claim-specific `additionalPodMetadata.labels` to assign
   `sandbox.users.io/instance: opencode-primary`. Keep this label off the
   shared template so future claims cannot receive primary traffic by default.
-- Persist the workspace and OpenCode session data on claim-specific storage.
-  Verify mount paths, restart recovery, and PVC retention on claim removal.
+- Each sandbox gets a 10 GiB `ceph-block` PVC for `/home/opencode`, including
+  `workspace/` and `.local/share/opencode/`. The controller retains the PVC
+  after sandbox deletion. A new sandbox may require manual data recovery
+  from the old PVC. Verify restart recovery before relying on persistence.
   Leave expiration unset for this Flux-managed claim. Flux would recreate
   an expired claim still present in Git.
 

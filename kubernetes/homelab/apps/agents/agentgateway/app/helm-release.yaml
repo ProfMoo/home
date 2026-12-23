@@ -1,0 +1,32 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: agentgateway-crds
+spec:
+  interval: 5m
+  chartRef:
+    kind: OCIRepository
+    name: agentgateway-crds
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: agentgateway
+spec:
+  interval: 5m
+  chartRef:
+    kind: OCIRepository
+    name: agentgateway
+  dependsOn:
+    - name: agentgateway-crds
+  values:
+    gatewayClassName: agentgateway
+    rbac:
+      gatewayNamespaces:
+        - agents
+    discoveryNamespaceSelectors:
+      - matchLabels:
+          kubernetes.io/metadata.name: agents

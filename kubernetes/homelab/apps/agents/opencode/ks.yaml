@@ -9,6 +9,8 @@ spec:
   targetNamespace: *namespace
   dependsOn:
     - name: agent-sandbox
+    - name: litellm
+      namespace: ai
   path: ./kubernetes/homelab/apps/agents/opencode/app
   prune: true
   sourceRef:
@@ -16,9 +18,9 @@ spec:
     name: profmoo-home
     namespace: flux-system
   healthChecks:
-    - apiVersion: batch/v1
-      kind: Job
-      name: opencode-smoke-2
+    - apiVersion: extensions.agents.x-k8s.io/v1beta1
+      kind: SandboxClaim
+      name: opencode-primary
       namespace: *namespace
   wait: false
   interval: 30m

@@ -1,0 +1,106 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/extensions.agents.x-k8s.io/sandboxtemplate_v1beta1.json
+apiVersion: extensions.agents.x-k8s.io/v1beta1
+kind: SandboxTemplate
+metadata:
+  name: opencode
+spec:
+  # The Cilium policy selects the dedicated service account.
+  networkPolicyManagement: Unmanaged
+  service: false
+  failedPodPolicy: Recreate
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+  volumeClaimTemplates:
+    - metadata:
+        name: home
+      spec:
+        storageClassName: ceph-block
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 10Gi
+  podTemplate:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opencode
+    spec:
+      runtimeClassName: gvisor
+      serviceAccountName: opencode
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # Resolve LiteLLM's full name first; the policy denies search suffix lookups.
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: opencode
+          image: ghcr.io/anomalyco/opencode:2.6.6@sha256:26b99bad81464381a53abfc5abc4e958432b6e28479a7fd8bf916099cd303263
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: HOME
+              value: /home/opencode
+            - name: OPENCODE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: opencode-server
+                  key: password
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              mkdir -p "$HOME/workspace"
+              cd "$HOME/workspace"
+              exec opencode serve --hostname 0.0.0.0 --port 4096
+          ports:
+            - name: http
+              containerPort: 4096
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -ec
+                - 'wget -q -T 3 -O /dev/null "http://opencode:$OPENCODE_PASSWORD@127.0.0.1:4096/api/info"'
+            timeoutSeconds: 5
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          volumeMounts:
+            - name: home
+              mountPath: /home/opencode
+            - name: config
+              mountPath: /etc/opencode
+              readOnly: true
+            - name: litellm
+              mountPath: /run/litellm
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: config
+          configMap:
+            name: opencode-config
+        - name: litellm
+          secret:
+            secretName: opencode-litellm
+            defaultMode: 0440
+        - name: tmp
+          emptyDir:
+            sizeLimit: 512Mi

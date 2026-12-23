@@ -5,4 +5,15 @@ kind: Kustomization
 resources:
   - ./service-account.yaml
   - ./network-policy.yaml
-  - ./smoke-job.yaml
+  - ./external-secret.yaml
+  - ./sandbox-template.yaml
+  - ./sandbox-warm-pool.yaml
+  - ./sandbox-claim.yaml
+configMapGenerator:
+  - name: opencode-config
+    files:
+      - ./resources/AGENTS.md
+      - ./resources/opencode.json
+generatorOptions:
+  # Existing claims keep their original Pod template. Update the mounted files in place.
+  disableNameSuffixHash: true

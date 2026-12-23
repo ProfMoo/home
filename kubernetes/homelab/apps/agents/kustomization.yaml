@@ -9,4 +9,5 @@ resources:
   # Keep the shared GitHub status token out of the sandbox namespace.
   - ../../common/all-namespaces/alerts/alertmanager
   - ./agent-sandbox/ks.yaml
+  - ./agentgateway/ks.yaml
   - ./opencode/ks.yaml
