@@ -18,7 +18,7 @@ spec:
   healthChecks:
     - apiVersion: batch/v1
       kind: Job
-      name: opencode-smoke
+      name: opencode-smoke-2
       namespace: *namespace
   wait: false
   interval: 30m

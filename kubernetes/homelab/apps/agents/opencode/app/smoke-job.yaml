@@ -2,7 +2,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: opencode-smoke
+  name: opencode-smoke-2
 spec:
   backoffLimit: 0
   activeDeadlineSeconds: 180
