@@ -49,6 +49,9 @@ spec:
     localRedirectPolicy: true
     rollOutCiliumPods: true
     routingMode: native
+    # gVisor bypasses host socket hooks. Translate Pod Service traffic at the veth instead.
+    socketLB:
+      hostNamespaceOnly: true
     securityContext:
       capabilities:
         ciliumAgent:
