@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - ./server.yaml
+  - ./external-secret.yaml
+patches:
+  - target:
+      kind: AgentgatewayBackend
+      name: homelab
+    patch: |-
+      - op: add
+        path: /spec/mcp/targets/-
+        value:
+          name: talos
+          static:
+            host: talos-mcp.agents.svc.cluster.local
+            port: 8080
+            protocol: StreamableHTTP
+            path: /mcp
+            policies:
+              auth:
+                secretRef:
+                  name: talos-mcp-auth
+                  key: password

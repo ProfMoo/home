@@ -1,0 +1,35 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/agentgateway.dev/agentgatewaybackend_v1alpha1.json
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: homelab
+spec:
+  mcp:
+    prefixMode: Always
+    # Skip unavailable targets; authentication remains strict on the Gateway.
+    failureMode: FailOpen
+    targets:
+      - name: kubernetes
+        static:
+          host: kubernetes-mcp.agents.svc.cluster.local
+          port: 8080
+          protocol: StreamableHTTP
+          path: /mcp
+      - name: prometheus
+        static:
+          host: prometheus-mcp.agents.svc.cluster.local
+          port: 8080
+          protocol: StreamableHTTP
+          path: /mcp
+      - name: grafana
+        static:
+          host: grafana-mcp.agents.svc.cluster.local
+          port: 8080
+          protocol: StreamableHTTP
+          path: /mcp
+          policies:
+            auth:
+              secretRef:
+                name: grafana-mcp-auth
+                key: password

@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/monitoring.coreos.com/servicemonitor_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: mcp-lifecycle-operator
+  namespace: mcp-lifecycle-operator-system
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mcp-lifecycle-operator
+      control-plane: controller-manager
+  endpoints:
+    - port: https
+      scheme: https
+      path: /metrics
+      interval: 15s
+      bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+      tlsConfig:
+        serverName: mcp-lifecycle-operator-controller-manager-metrics-service.mcp-lifecycle-operator-system.svc
+        ca:
+          secret:
+            name: mcplo-metrics-server-cert
+            key: tls.crt

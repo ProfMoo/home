@@ -1,0 +1,59 @@
+---
+apiVersion: mcp.x-k8s.io/v1beta1
+kind: MCPServer
+metadata:
+  name: talos-mcp
+spec:
+  source:
+    type: ContainerImage
+    containerImage:
+      # Alpine 3.23; upstream distributes a static binary via npm.
+      ref: docker.io/library/alpine@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2
+  config:
+    port: 8080
+    arguments:
+      - /bin/sh
+      - -ec
+      - |
+        cd /work
+        wget -qO server.tgz https://registry.npmjs.org/@talos-mcp/linux-x64/-/linux-x64-4.0.1.tgz
+        echo '91ffb8ac42101214ae780678af7d1140109d8351354a40641cbe5dbde48deb19  server.tgz' | sha256sum -c -
+        tar -xzf server.tgz package/bin/talos-mcp
+        exec ./package/bin/talos-mcp
+    storage:
+      - path: /work
+        permissions: ReadWrite
+        source:
+          type: EmptyDir
+          emptyDir: {}
+      - path: /etc/talos
+        source:
+          type: Secret
+          secret:
+            secretName: talos-mcp-credentials
+    env:
+      - name: TALOSCONFIG
+        value: /etc/talos/talosconfig
+      - name: TALOS_CONTEXT
+        value: homelab
+      - name: TALOS_ENDPOINTS
+        value: 192.168.8.20,192.168.8.24,192.168.8.22
+      - name: TALOS_MCP_ALLOWED_NODES
+        value: 192.168.8.20,192.168.8.24,192.168.8.22,192.168.8.124,192.168.8.119,192.168.8.123
+      - name: TALOS_MCP_READ_ONLY
+        value: "true"
+      - name: TALOS_MCP_ENABLE_INSECURE
+        value: "false"
+      - name: TALOS_MCP_HTTP_ADDR
+        value: ":8080"
+      - name: TALOS_MCP_AUTH_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: talos-mcp-auth
+            key: password
+  runtime:
+    security:
+      serviceAccountName: mcp-unprivileged
+      podSecurityContext:
+        runAsUser: 65532
+        fsGroup: 65532

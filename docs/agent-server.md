@@ -99,25 +99,45 @@ filesystem and security boundary. Use separate claims for isolated work.
 
 ### 4. Enable Browser and CLI Access
 
-- Create a stable ClusterIP Service selecting only the primary claim's Pod.
-  Route `opencode.internal.drmoo.io` through the `https` listener on
-  `networking/envoy-internal`. Configure internal DNS and support long-lived
-  streaming connections.
-- Add certificate coverage for this hostname. The existing `*.drmoo.io`
-  certificate does not cover `opencode.internal.drmoo.io`.
-- Verify [OpenCode V2 authentication](https://opencode.ai/docs/) and pairing
-  for both clients before exposing the route. Require authentication even
-  on the LAN. Keep the sandbox management API private.
-- Start a session in the browser, then connect from the
-  [OpenCode CLI](https://opencode.ai/docs/cli):
+UniFi ExternalDNS discovers the HTTPRoute on `networking/envoy-internal`.
+The `opencode` HTTPS listener accepts routes from `agents` and uses a
+separate `*.internal.drmoo.io` certificate. Only the internal Envoy proxy
+can reach the primary sandbox on TCP 4096 through the network policies.
+The sandbox management API stays private.
 
-  ```sh
+On the LAN, check that `opencode.internal.drmoo.io` resolves to the internal
+gateway (`192.168.8.131`) and that this request returns `401` with valid TLS:
+
+```sh
+curl -sS -o /dev/null -w '%{http_code}\n' https://opencode.internal.drmoo.io/api/info
+```
+
+#### Browser
+
+Create a one-time [pairing link](https://opencode.ai/docs/cli/web/) using the
+running server. Open it within five minutes. Keep the URL private: anyone
+who redeems it can use the sandbox.
+
+```sh
+kubectl -n agents exec opencode-primary -- \
+  opencode api --server http://127.0.0.1:4096 post /api/pair |
+  jq -er '"https://opencode.internal.drmoo.io/auth/connect/" + (.code | @uri)'
+```
+
+#### CLI
+
+Use the OpenCode server password for the duration of the CLI process.
+This requires permission to read `agents/opencode-server`.
+
+```sh
+OPENCODE_PASSWORD="$(kubectl -n agents get secret opencode-server \
+  -o jsonpath='{.data.password}' | base64 -d)" \
   opencode --server https://opencode.internal.drmoo.io
-  ```
+```
 
-Confirm the CLI can open the same conversation, steer or interrupt the
-agent, and reconnect after disconnecting. Verify unauthenticated requests
-fail and the endpoint is unreachable from the public internet.
+Open `/home/opencode/workspace` in both clients. Start a Qwen session in
+the browser and confirm the CLI can resume it, interrupt a running turn,
+and reconnect. Check that public DNS has no record for this hostname.
 
 ## Future Work
 

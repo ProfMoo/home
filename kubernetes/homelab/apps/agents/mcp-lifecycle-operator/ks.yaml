@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: mcp-lifecycle-operator
+  namespace: agents
+spec:
+  # Keep the release's namespace: webhook URLs and certificate SANs reference it.
+  dependsOn:
+    - name: cert-manager
+      namespace: cert-manager
+  path: ./kubernetes/homelab/apps/agents/mcp-lifecycle-operator/app
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: profmoo-home
+    namespace: flux-system
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: mcp-lifecycle-operator-controller-manager
+      namespace: mcp-lifecycle-operator-system
+    - apiVersion: cert-manager.io/v1
+      kind: Certificate
+      name: mcp-lifecycle-operator-serving-cert
+      namespace: mcp-lifecycle-operator-system
+  wait: false
+  interval: 30m
+  retryInterval: 1m
+  timeout: 5m

@@ -1,0 +1,36 @@
+---
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: agentgateway
+spec:
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      grafana.drmoo.io/instance: main
+  configMapRef:
+    name: agentgateway-dashboard
+    key: agentgateway.json
+  # Prometheus stores the operator's workload namespace as exported_namespace.
+  patch:
+    scripts:
+      - |-
+        ([.. | objects | .gridPos? // empty | .y + .h] | max) as $bottom |
+        def panel($title; $x; $expr; $legend):
+          {
+            type: "timeseries", title: $title,
+            datasource: {type: "prometheus", uid: "$datasource"},
+            gridPos: {x: $x, y: ($bottom + 1), w: 12, h: 8},
+            fieldConfig: {defaults: {min: 0}, overrides: []},
+            targets: [{refId: "A", expr: $expr, legendFormat: $legend, range: true}]
+          };
+        .panels += [
+          {type: "row", title: "MCP Lifecycle Operator", collapsed: false,
+           gridPos: {x: 0, y: $bottom, w: 24, h: 1}, panels: []},
+          panel("Server Readiness (1 = Ready)"; 0;
+            "max by (name) (mcpserver_condition_info{exported_namespace=~\"$namespace\",type=\"Ready\",status=\"True\"}) or max by (name) (0 * mcpserver_condition_info{exported_namespace=~\"$namespace\",type=\"Ready\"})";
+            "{{name}}"),
+          panel("Handshake Outcomes per Second"; 12;
+            "sum by (name, result) (rate(mcpserver_handshake_total{exported_namespace=~\"$namespace\"}[$__rate_interval]))";
+            "{{name}} · {{result}}")
+        ]

@@ -69,7 +69,7 @@ Direct tools expected locally: `talosctl`, `kubectl`, `flux`, `tofu`, `docker`, 
 ## Formatting And Style
 
 - YAML starts with `---`; `.yamlfmt.yaml` enforces document start and trims whitespace.
-- Include the schema in the YAML at the top if it's not a Kubernetes standard component.
+- For nonstandard Kubernetes resources, prefer a verified YAML schema URL from the original upstream project. If no compatible upstream schema is available, omit the schema comment. Do not generate or vendor schemas in this repo.
 - Do not format `*.sops.yaml` or Talos templates in `infrastructure/configs/`; yamlfmt excludes them.
 - Markdown lint ignores line length and inline HTML; root README uses HTML badges/layout.
 - Shell scripts should pass `shfmt -d .`.

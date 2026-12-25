@@ -1,0 +1,39 @@
+---
+apiVersion: mcp.x-k8s.io/v1beta1
+kind: MCPServer
+metadata:
+  name: proxmox-mcp
+spec:
+  source:
+    type: ContainerImage
+    containerImage:
+      ref: ghcr.io/ry-ops/proxmox-mcp-server@sha256:57de08d8f56829a7771e0fa6a2b1406ff8242dc82ae6aea5ccc3f644dce7380c
+  config:
+    port: 8080
+    arguments: [proxmox-mcp-server-http]
+    envFrom:
+      - secretRef:
+          name: proxmox-mcp-credentials
+    env:
+      - name: PROXMOX_HOST
+        value: 192.168.1.64
+      - name: PROXMOX_PORT
+        value: "8006"
+      - name: PROXMOX_TLS_FINGERPRINT
+        value: fb6212775766af73ea8994a3d32edce6e515dc50db5a2fa8ab7bb44c8ad67d98
+      - name: PROXMOX_READ_ONLY
+        value: "true"
+      - name: MCP_HTTP_HOST
+        value: 0.0.0.0
+      - name: MCP_HTTP_PORT
+        value: "8080"
+      - name: MCP_AUTH_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: proxmox-mcp-auth
+            key: password
+  runtime:
+    security:
+      serviceAccountName: mcp-unprivileged
+      podSecurityContext:
+        runAsUser: 1001

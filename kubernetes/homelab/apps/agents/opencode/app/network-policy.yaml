@@ -8,10 +8,6 @@ spec:
   endpointSelector:
     matchLabels:
       io.cilium.k8s.policy.serviceaccount: opencode
-  # No inbound connections until the authenticated gateway route is ready.
-  ingressDeny:
-    - fromEntities:
-        - all
   egress:
     - toEndpoints:
         - matchLabels:
@@ -31,4 +27,37 @@ spec:
       toPorts:
         - ports:
             - port: "4000"
+              protocol: TCP
+---
+# Default deny for all OpenCode claims. Only the primary gets a gateway exception.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: opencode
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: opencode
+  policyTypes: [Ingress]
+  ingress: []
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: opencode-primary
+spec:
+  endpointSelector:
+    matchLabels:
+      io.cilium.k8s.policy.serviceaccount: opencode
+      sandbox.users.io/instance: opencode-primary
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: networking
+            k8s:io.cilium.k8s.policy.serviceaccount: envoy-internal
+            k8s:gateway.networking.k8s.io/gateway-name: envoy-internal
+      toPorts:
+        - ports:
+            - port: "4096"
               protocol: TCP

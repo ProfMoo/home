@@ -127,10 +127,12 @@ spec:
               namespace: networking
               sectionName: https
       prometheusSpec:
+        # Prometheus Operator needs the upstream version for config generation.
+        version: v2.55.1
         image:
           registry: docker.io
           repository: prompp/prompp
-          tag: 2.53.2-0.4.0
+          tag: 0.8.21
         externalUrl: httpse://prometheus.drmoo.io/
         securityContext:
           fsGroup: 64535

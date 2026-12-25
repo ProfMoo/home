@@ -24,6 +24,8 @@ spec:
     - name: agentgateway-crds
   values:
     gatewayClassName: agentgateway
+    monitoring:
+      enabled: true
     rbac:
       gatewayNamespaces:
         - agents

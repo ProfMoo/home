@@ -1,0 +1,27 @@
+---
+apiVersion: mcp.x-k8s.io/v1beta1
+kind: MCPServer
+metadata:
+  name: prometheus-mcp
+spec:
+  source:
+    type: ContainerImage
+    containerImage:
+      # 1.6.2
+      ref: ghcr.io/pab1it0/prometheus-mcp-server@sha256:3c3921301229618d0b00a46a06e3b0c25745b31855f16919cf7b4fa040d47ec6
+  config:
+    port: 8080
+    env:
+      - name: PROMETHEUS_URL
+        value: http://kube-prometheus-stack-prometheus.observability.svc.cluster.local:9090
+      - name: PROMETHEUS_MCP_SERVER_TRANSPORT
+        value: http
+      - name: PROMETHEUS_MCP_BIND_HOST
+        value: 0.0.0.0
+      - name: PROMETHEUS_MCP_BIND_PORT
+        value: "8080"
+  runtime:
+    security:
+      serviceAccountName: mcp-unprivileged
+      podSecurityContext:
+        runAsUser: 1000

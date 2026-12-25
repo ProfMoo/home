@@ -110,6 +110,20 @@ spec:
         certificateRefs:
           - kind: Secret
             name: drmoo-io-tls
+    - name: opencode
+      hostname: opencode.internal.drmoo.io
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: agents
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: internal-drmoo-io-tls
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/envoyproxy/gateway/refs/heads/main/charts/gateway-helm/crds/generated/gateway.envoyproxy.io_clienttrafficpolicies.yaml
 apiVersion: gateway.envoyproxy.io/v1alpha1

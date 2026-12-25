@@ -1,0 +1,33 @@
+---
+apiVersion: mcp.x-k8s.io/v1beta1
+kind: MCPServer
+metadata:
+  name: grafana-mcp
+spec:
+  source:
+    type: ContainerImage
+    containerImage:
+      # 2.4.0
+      ref: docker.io/grafana/mcp-grafana@sha256:63d4501d3166c2b9242d8a2b5b7df8892c59c6c477be3a2a61bcf8a252671f31
+  config:
+    port: 8080
+    arguments:
+      - --transport=streamable-http
+      - --address=0.0.0.0:8080
+      - --allowed-hosts=grafana-mcp.agents.svc.cluster.local:8080,grafana-mcp.agents.svc.cluster.local,grafana-mcp.agents.svc:8080
+      - --disable-write
+      - --usage-stats=disabled
+    env:
+      # Grafana grants anonymous users the Viewer role.
+      - name: GRAFANA_URL
+        value: http://grafana-service.observability.svc.cluster.local:3000
+      - name: MCP_GRAFANA_SERVER_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: grafana-mcp-auth
+            key: password
+  runtime:
+    security:
+      serviceAccountName: mcp-unprivileged
+      podSecurityContext:
+        runAsUser: 65532

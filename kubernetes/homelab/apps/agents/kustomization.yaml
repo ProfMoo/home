@@ -10,4 +10,6 @@ resources:
   - ../../common/all-namespaces/alerts/alertmanager
   - ./agent-sandbox/ks.yaml
   - ./agentgateway/ks.yaml
+  - ./mcp-lifecycle-operator/ks.yaml
+  - ./mcp-servers/ks.yaml
   - ./opencode/ks.yaml

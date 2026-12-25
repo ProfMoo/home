@@ -9,6 +9,8 @@ resources:
   - ./sandbox-template.yaml
   - ./sandbox-warm-pool.yaml
   - ./sandbox-claim.yaml
+  - ./service.yaml
+  - ./http-route.yaml
 configMapGenerator:
   - name: opencode-config
     files:

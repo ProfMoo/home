@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - https://github.com/kubernetes-sigs/mcp-lifecycle-operator/releases/download/v0.4.0/install.yaml
+  - ./service-monitor.yaml
+patches:
+  - target:
+      kind: NetworkPolicy
+      name: mcp-lifecycle-operator-allow-metrics-traffic
+    patch: |-
+      - op: test
+        path: /spec/ingress/2/ports/0/port
+        value: 8443
+      - op: replace
+        path: /spec/ingress/2/from
+        value:
+          - namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: observability
+            podSelector:
+              matchLabels:
+                operator.prometheus.io/name: kube-prometheus-stack
+  - target:
+      kind: Deployment
+      name: mcp-lifecycle-operator-controller-manager
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --network-policy-default-posture=restricted

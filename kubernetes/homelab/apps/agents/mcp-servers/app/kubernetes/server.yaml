@@ -1,0 +1,25 @@
+---
+apiVersion: mcp.x-k8s.io/v1beta1
+kind: MCPServer
+metadata:
+  name: kubernetes-mcp
+spec:
+  source:
+    type: ContainerImage
+    containerImage:
+      # v0.1.3
+      ref: quay.io/containers/kubernetes_mcp_server@sha256:6347155616c49c78512114500688b50d275ddde7597b6a38cefe6f40a8c42c16
+  config:
+    port: 8080
+    arguments: [--config, /etc/mcp/config.toml]
+    storage:
+      - path: /etc/mcp
+        source:
+          type: ConfigMap
+          configMap:
+            name: kubernetes-mcp
+  runtime:
+    security:
+      serviceAccountName: kubernetes-mcp
+      podSecurityContext:
+        runAsUser: 65532

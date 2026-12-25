@@ -1,0 +1,34 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./backend-auth.yaml
+  - ./kubernetes
+  - ./grafana
+  - ./prometheus
+  - ./backend.yaml
+  - ./http-route.yaml
+# Enable individually after registering their SOPS credentials.
+# components:
+#   - ./talos
+#   - ./proxmox
+patches:
+  - target:
+      group: mcp.x-k8s.io
+      kind: MCPServer
+    patch: |-
+      - op: add
+        path: /spec/network
+        value:
+          ingressFrom:
+            - podSelector:
+                matchLabels:
+                  gateway.networking.k8s.io/gateway-name: mcp
+            # The operator verifies endpoints with an MCP handshake.
+            - namespaceSelector:
+                matchLabels:
+                  kubernetes.io/metadata.name: mcp-lifecycle-operator-system
+              podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: mcp-lifecycle-operator

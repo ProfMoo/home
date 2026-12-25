@@ -1,0 +1,3 @@
+port = "8080"
+read_only = true
+cluster_provider_strategy = "in-cluster"
