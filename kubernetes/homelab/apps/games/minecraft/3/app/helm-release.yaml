@@ -62,7 +62,7 @@ spec:
       eula: "TRUE"
       # One of: LATEST, SNAPSHOT, or a specific version (ie: "1.7.9").
       # renovate: datasource=custom.minecraft-release
-      version: "26.1.2"
+      version: "26.3"
       # This can be one of "VANILLA", "FORGE", "SPIGOT", "BUKKIT", "PAPER", "FTBA", "SPONGEVANILLA", "CURSEFORGE", etc.
       type: "FABRIC"
       # One of: peaceful, easy, normal, and hard
@@ -83,18 +83,17 @@ spec:
         projects:
           # Lithium - this is the server-side mod which increases performance (but tries to keep vanilla behavior)
           - 'fabric:lithium'
-          - 'fabric:fabricexporter:l5Bq2Y09'
+          - 'fabric:fabricexporter:oWz8OvaM'
           - 'fabric:spark'
           - 'fabric:bluemap'
           - 'fabric:ferrite-core'
-          - 'fabric:scalablelux'
+          # ScalableLux, C2ME and VMP only publish alpha builds for 26.3.
+          - 'fabric:scalablelux:alpha'
           - 'fabric:fast-ip-ping'
           - 'fabric:chunky'
-          # 26.1.x version is still not in 'release' channel, so we use the alpha channel for now
           - 'fabric:c2me-fabric:alpha'
           - 'fabric:shulkerboxtooltip'
           # - 'fabric:jei'
-          # 26.1.x version is still not in 'release' channel, so we use the alpha channel for now
           - 'fabric:vmp-fabric:alpha'
         # Specifies whether to download Modrinth dependencies. The allowed values are: none, required, optional
         downloadDependencies: required
