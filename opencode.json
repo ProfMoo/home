@@ -2,17 +2,17 @@
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "servers": {
-      "kubernetes-mcp-server": {
-        "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "kubernetes-mcp-server@0.1.3",
-          "--config",
-          ".opencode/kubernetes-mcp-server.toml"
-        ],
-        "environment": {
-          "KUBECONFIG": "/Users/drmoo/.kube/config"
+      "homelab": {
+        "type": "remote",
+        "url": "https://mcp.drmoo.io/mcp",
+        "oauth": false,
+        "protocol": "legacy",
+        "timeout": {
+          "startup": 90000,
+          "catalog": 90000
+        },
+        "headers": {
+          "x-api-key": "{file:~/.secrets/homelab-mcp-key}"
         }
       },
       "prometheus": {
