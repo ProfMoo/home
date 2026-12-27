@@ -1,0 +1,51 @@
+---
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: qwen4-35b-a3b
+  annotations:
+    serving.kserve.io/deploymentMode: Standard
+    serving.kserve.io/autoscalerClass: none
+spec:
+  predictor:
+    labels:
+      drmoo.io/inference-engine: llama-cpp
+    minReplicas: 1
+    maxReplicas: 1
+    deploymentStrategy:
+      type: Recreate
+    automountServiceAccountToken: false
+    resourceClaims:
+      - name: gpu
+        resourceClaimTemplateName: llm-gpu-10gi
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile:
+        type: RuntimeDefault
+    model:
+      runtime: llama-cpp
+      modelFormat:
+        name: gguf
+      env:
+        - name: MODEL_REPO
+          value: unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL
+        - name: MODEL_ALIAS
+          value: qwen4-35b-a3b
+        - name: CONTEXT_SIZE
+          value: "16384"
+        # Leave 5 GiB free on the shared T4. Auto-fit is a target, not a hard limit.
+        - name: GPU_RESERVE_MIB
+          value: "5120"
+      resources:
+        claims:
+          - name: gpu
+        requests:
+          cpu: "4"
+          memory: 32Gi
+        limits:
+          cpu: "8"
+          memory: 48Gi

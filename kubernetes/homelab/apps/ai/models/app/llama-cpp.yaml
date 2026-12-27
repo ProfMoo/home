@@ -1,0 +1,62 @@
+---
+apiVersion: serving.kserve.io/v1alpha1
+kind: ServingRuntime
+metadata:
+  name: llama-cpp
+spec:
+  supportedModelFormats:
+    - name: gguf
+      autoSelect: false
+  containers:
+    - name: kserve-container
+      image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:e338e717d16dca5cfcfc65164fa480004429a414af71eff50e3acab935da4274
+      args:
+        - --host
+        - 0.0.0.0
+        - --port
+        - "8080"
+        - --metrics
+        - --jinja
+        - --hf-repo
+        - $(MODEL_REPO)
+        - --alias
+        - $(MODEL_ALIAS)
+        - --ctx-size
+        - $(CONTEXT_SIZE)
+        - --parallel
+        - "1"
+        - --fit
+        - "on"
+        - --fit-target
+        - $(GPU_RESERVE_MIB)
+      env:
+        - name: HOME
+          value: /cache
+        - name: LLAMA_CACHE
+          value: /cache/llama
+        - name: HF_HOME
+          value: /cache/huggingface
+      ports:
+        - containerPort: 8080
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+      startupProbe:
+        httpGet: &health
+          path: /health
+          port: 8080
+        periodSeconds: 10
+        failureThreshold: 180
+        timeoutSeconds: 5
+      readinessProbe:
+        httpGet: *health
+        periodSeconds: 10
+        timeoutSeconds: 5
+      volumeMounts:
+        - name: model-cache
+          mountPath: /cache
+  volumes:
+    - name: model-cache
+      persistentVolumeClaim:
+        claimName: model-cache

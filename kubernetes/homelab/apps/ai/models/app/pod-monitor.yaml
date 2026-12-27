@@ -12,3 +12,16 @@ spec:
     - portNumber: 8080
       path: /metrics
       interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: llama-cpp
+spec:
+  selector:
+    matchLabels:
+      drmoo.io/inference-engine: llama-cpp
+  podMetricsEndpoints:
+    - portNumber: 8080
+      path: /metrics
+      interval: 15s

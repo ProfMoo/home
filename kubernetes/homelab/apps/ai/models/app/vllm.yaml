@@ -1,0 +1,58 @@
+---
+apiVersion: serving.kserve.io/v1alpha1
+kind: ServingRuntime
+metadata:
+  name: vllm
+spec:
+  supportedModelFormats:
+    - name: awq
+      autoSelect: false
+  containers:
+    - name: kserve-container
+      image: docker.io/vllm/vllm-openai:v0.35.0@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
+      env:
+        - name: HOME
+          value: /tmp
+        - name: HF_HOME
+          value: /cache/huggingface
+        # Reuse compiled kernels and graphs across pod replacements.
+        - name: TRITON_CACHE_DIR
+          value: /cache/triton
+        - name: TORCHINDUCTOR_CACHE_DIR
+          value: /cache/torchinductor
+        - name: CUDA_CACHE_PATH
+          value: /cache/cuda
+        - name: VLLM_CACHE_ROOT
+          value: /cache/vllm
+        - name: VLLM_NO_USAGE_STATS
+          value: "1"
+      ports:
+        - containerPort: 8080
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]
+      startupProbe:
+        httpGet: &health
+          path: /health
+          port: 8080
+        periodSeconds: 10
+        failureThreshold: 120
+        timeoutSeconds: 5
+      readinessProbe:
+        httpGet: *health
+        periodSeconds: 10
+        timeoutSeconds: 5
+      volumeMounts:
+        - name: model-cache
+          mountPath: /cache
+        - name: shm
+          mountPath: /dev/shm
+  volumes:
+    - name: model-cache
+      persistentVolumeClaim:
+        claimName: model-cache
+    - name: shm
+      emptyDir:
+        medium: Memory
+        sizeLimit: 2Gi

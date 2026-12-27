@@ -7,27 +7,8 @@
         "url": "https://mcp.drmoo.io/mcp",
         "oauth": false,
         "protocol": "legacy",
-        "timeout": {
-          "startup": 90000,
-          "catalog": 90000
-        },
         "headers": {
           "x-api-key": "{file:~/.secrets/homelab-mcp-key}"
-        }
-      },
-      "prometheus": {
-        "type": "local",
-        "command": [
-          "docker",
-          "run",
-          "-i",
-          "--rm",
-          "-e",
-          "PROMETHEUS_URL",
-          "ghcr.io/pab1it0/prometheus-mcp-server:latest"
-        ],
-        "environment": {
-          "PROMETHEUS_URL": "https://prometheus.drmoo.io"
         }
       },
       "proxmox": {
@@ -71,29 +52,6 @@
         "timeout": {
           "startup": 120000
         }
-      },
-      "grafana": {
-        "type": "local",
-        "command": [
-          "docker",
-          "run",
-          "--rm",
-          "-i",
-          "-e",
-          "GRAFANA_URL",
-          "-e",
-          "GRAFANA_USERNAME",
-          "-e",
-          "GRAFANA_PASSWORD",
-          "grafana/mcp-grafana",
-          "-t",
-          "stdio"
-        ],
-        "environment": {
-          "GRAFANA_URL": "https://grafana.drmoo.io",
-          "GRAFANA_USERNAME": "username",
-          "GRAFANA_PASSWORD": "password"
-        }
       }
     }
   },
@@ -103,8 +61,8 @@
     { "action": "shell", "resource": "task l:lint*", "effect": "allow" },
     { "action": "shell", "resource": "kubectl kustomize *", "effect": "allow" },
     { "action": "shell", "resource": "kustomize build *", "effect": "allow" },
-    { "action": "grafana_*", "resource": "*", "effect": "allow" },
-    { "action": "prometheus_*", "resource": "*", "effect": "allow" },
+    { "action": "homelab_grafana_*", "resource": "*", "effect": "allow" },
+    { "action": "homelab_prometheus_*", "resource": "*", "effect": "allow" },
     { "action": "proxmox_*", "resource": "*", "effect": "deny" },
     { "action": "proxmox_get_*", "resource": "*", "effect": "allow" },
     { "action": "proxmox_list_*", "resource": "*", "effect": "allow" },
