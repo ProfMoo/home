@@ -39,11 +39,11 @@ spec:
         - "16384"
         - --parallel
         - "1"
-        # Match decode and prefill threads to the container's CPU limit.
+        # Leave headroom under the CPU limit for server overhead.
         - --threads
-        - "8"
+        - "10"
         - --threads-batch
-        - "8"
+        - "10"
         - --fit
         - "on"
         # Leave 5 GiB free on the shared T4. Auto-fit is a target, not a hard limit.
@@ -56,5 +56,5 @@ spec:
           cpu: "2"
           memory: 32Gi
         limits:
-          cpu: "8"
+          cpu: "12"
           memory: 48Gi
