@@ -39,11 +39,11 @@ spec:
         - "16384"
         - --parallel
         - "1"
-        # Leave headroom under the CPU limit for server overhead.
+        # Test one worker per CPU allowed by the container.
         - --threads
-        - "10"
+        - "12"
         - --threads-batch
-        - "10"
+        - "12"
         - --fit
         - "on"
         # Leave 5 GiB free on the shared T4. Auto-fit is a target, not a hard limit.
