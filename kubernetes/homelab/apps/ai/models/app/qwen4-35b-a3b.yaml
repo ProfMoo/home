@@ -30,16 +30,20 @@ spec:
       runtime: llama-cpp
       modelFormat:
         name: gguf
-      env:
-        - name: MODEL_REPO
-          value: unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL
-        - name: MODEL_ALIAS
-          value: qwen4-35b-a3b
-        - name: CONTEXT_SIZE
-          value: "16384"
+      args:
+        - --hf-repo
+        - unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL
+        - --alias
+        - qwen4-35b-a3b
+        - --ctx-size
+        - "16384"
+        - --parallel
+        - "1"
+        - --fit
+        - "on"
         # Leave 5 GiB free on the shared T4. Auto-fit is a target, not a hard limit.
-        - name: GPU_RESERVE_MIB
-          value: "5120"
+        - --fit-target
+        - "5120"
       resources:
         claims:
           - name: gpu

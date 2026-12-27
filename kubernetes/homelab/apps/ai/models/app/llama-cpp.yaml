@@ -17,18 +17,6 @@ spec:
         - "8080"
         - --metrics
         - --jinja
-        - --hf-repo
-        - $(MODEL_REPO)
-        - --alias
-        - $(MODEL_ALIAS)
-        - --ctx-size
-        - $(CONTEXT_SIZE)
-        - --parallel
-        - "1"
-        - --fit
-        - "on"
-        - --fit-target
-        - $(GPU_RESERVE_MIB)
       env:
         - name: HOME
           value: /cache
