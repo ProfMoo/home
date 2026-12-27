@@ -1,0 +1,55 @@
+---
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: qwen3-8-27b
+  annotations:
+    serving.kserve.io/deploymentMode: Standard
+    serving.kserve.io/autoscalerClass: none
+spec:
+  predictor:
+    labels:
+      drmoo.io/inference-engine: llama-cpp
+    minReplicas: 1
+    maxReplicas: 1
+    deploymentStrategy:
+      type: Recreate
+    automountServiceAccountToken: false
+    resourceClaims:
+      - name: gpu
+        resourceClaimTemplateName: llm-gpu-10gi
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile:
+        type: RuntimeDefault
+    model:
+      runtime: llama-cpp
+      modelFormat:
+        name: gguf
+      args:
+        - --hf-repo
+        - unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL
+        - --alias
+        - qwen3-8-27b
+        - --ctx-size
+        - "16384"
+        - --parallel
+        - "1"
+        - --fit
+        - "on"
+        # Reserve 5 GiB for other workloads on the shared T4.
+        - --fit-target
+        - "5120"
+      resources:
+        claims:
+          - name: gpu
+        requests:
+          cpu: "4"
+          memory: 32Gi
+        limits:
+          cpu: "8"
+          memory: 48Gi
