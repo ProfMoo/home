@@ -39,11 +39,12 @@ spec:
         - "16384"
         - --parallel
         - "1"
-        # Test one worker per CPU allowed by the container.
+        # Leave CPU headroom for cache transfers.
         - --threads
-        - "12"
+        - "10"
         - --threads-batch
-        - "12"
+        - "10"
+        - --moe-cache-fit
         - --fit
         - "on"
         # Leave 5 GiB free on the shared T4. Auto-fit is a target, not a hard limit.
