@@ -44,9 +44,8 @@ spec:
         - "10"
         - --threads-batch
         - "10"
+        # Cache hot experts on the T4; let llama.cpp size the cache at startup.
         - --moe-cache-fit
-        - --moe-cache-cpu-share
-        - "0.20"
         - --fit
         - "on"
         # Leave 5 GiB free on the shared T4. Auto-fit is a target, not a hard limit.
