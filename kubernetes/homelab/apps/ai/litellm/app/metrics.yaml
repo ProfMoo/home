@@ -1,0 +1,43 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: litellm-metrics
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: litellm
+  policyTypes: [Ingress]
+  ingress:
+    # Keep the authenticated API reachable. The metrics listener has no auth.
+    - ports:
+        - port: 4000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+      ports:
+        - port: 4001
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: litellm
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: litellm
+  podMetricsEndpoints:
+    - port: metrics
+      interval: 15s
+      metricRelabelings:
+        - action: keep
+          sourceLabels: [__name__, model_group]
+          regex: 'litellm_llm_api_time_to_first_token_metric_(bucket|sum|count);qwen.+'
+        - sourceLabels: [model_group]
+          regex: '(.+?)(-thinking)?'
+          targetLabel: model_name
+          replacement: '$1'

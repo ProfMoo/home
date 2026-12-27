@@ -25,3 +25,7 @@ spec:
     - portNumber: 8080
       path: /metrics
       interval: 15s
+      relabelings:
+        # llama.cpp aliases match the InferenceService name.
+        - sourceLabels: [__meta_kubernetes_pod_label_serving_kserve_io_inferenceservice]
+          targetLabel: model_name

@@ -48,7 +48,7 @@ spec:
         claims:
           - name: gpu
         requests:
-          cpu: "4"
+          cpu: "2"
           memory: 32Gi
         limits:
           cpu: "8"

@@ -33,10 +33,12 @@ spec:
       modelFormat:
         name: awq
       args:
+        # KServe prepends runtime args. vllm serve requires the model first.
         - QuantTrio/Qwen3.5-4B-AWQ
         - --revision=32c292e3a73afe1138518180b1b6d2868c980ee2
         - --served-model-name=qwen3.5-4b
         - --language-model-only
+        - --port=8080
         - --enable-auto-tool-choice
         - --tool-call-parser=qwen3_coder
         - --reasoning-parser=qwen3

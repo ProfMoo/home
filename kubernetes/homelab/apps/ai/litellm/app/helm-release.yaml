@@ -21,6 +21,11 @@ spec:
               tag: 1.110.0@sha256:825dc1814bbdb30f8800ea5f5b8f405a265747c6f3feeb765f28dbcc60049196
             args:
               - --config=/app/config.yaml
+              - --prometheus_metrics_port
+              - "4001"
+            ports:
+              - name: metrics
+                containerPort: 4001
             env:
               TZ: America/New_York
               LITELLM_LOG: INFO

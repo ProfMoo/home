@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ./external-secret.yaml
   - ./helm-release.yaml
+  - ./metrics.yaml
 configMapGenerator:
   - name: litellm-configmap
     files:

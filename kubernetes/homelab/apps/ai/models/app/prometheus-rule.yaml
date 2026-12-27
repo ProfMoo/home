@@ -1,0 +1,56 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: inference
+spec:
+  groups:
+    - name: inference
+      rules:
+        - record: inference:requests_running
+          expr: |
+            sum by (model_name, job) (
+              vllm:num_requests_running{namespace="ai"}
+              or llamacpp:requests_processing{namespace="ai"}
+            )
+        - record: inference:requests_waiting
+          expr: |
+            sum by (model_name, job) (
+              vllm:num_requests_waiting{namespace="ai"}
+              or llamacpp:requests_deferred{namespace="ai"}
+            )
+        - record: inference:decode_tokens_per_second:rate5m
+          expr: |
+            sum by (model_name, job) (
+              rate(vllm:inter_token_latency_seconds_count{namespace="ai"}[5m])
+              or rate(llamacpp:tokens_predicted_total{namespace="ai"}[5m])
+            )
+            /
+            (sum by (model_name, job) (
+              rate(vllm:inter_token_latency_seconds_sum{namespace="ai"}[5m])
+              or rate(llamacpp:tokens_predicted_seconds_total{namespace="ai"}[5m])
+            ) > 0)
+        - record: inference:prefill_tokens_per_second:rate5m
+          expr: |
+            sum by (model_name, job) (
+              rate(vllm:request_prefill_kv_computed_tokens_sum{namespace="ai"}[5m])
+              or rate(llamacpp:prompt_tokens_total{namespace="ai"}[5m])
+            )
+            /
+            (sum by (model_name, job) (
+              rate(vllm:request_prefill_time_seconds_sum{namespace="ai"}[5m])
+              or rate(llamacpp:prompt_seconds_total{namespace="ai"}[5m])
+            ) > 0)
+        # Compare both engines at the same boundary. Direct calls bypass LiteLLM.
+        - record: inference:ttft_seconds_bucket:rate5m
+          expr: |
+            sum by (model_name, le) (
+              rate(litellm_llm_api_time_to_first_token_metric_bucket{namespace="ai",model_name!=""}[5m])
+            )
+        - record: inference:ttft_seconds:mean5m
+          expr: |
+            sum by (model_name) (rate(litellm_llm_api_time_to_first_token_metric_sum{namespace="ai",model_name!=""}[5m]))
+            /
+            (sum by (model_name) (rate(litellm_llm_api_time_to_first_token_metric_count{namespace="ai",model_name!=""}[5m])) > 0)
+        - record: inference:ttft_seconds:p95_5m
+          expr: histogram_quantile(0.95, inference:ttft_seconds_bucket:rate5m)

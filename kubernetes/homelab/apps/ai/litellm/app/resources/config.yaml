@@ -1,6 +1,15 @@
 ---
 # LiteLLM config docs: https://docs.litellm.ai/docs/proxy/configs
 model_list:
+  - model_name: qwen4-35b-a3b
+    model_info:
+      max_input_tokens: 12288
+      max_output_tokens: 4096
+    litellm_params:
+      model: openai/qwen4-35b-a3b
+      api_base: http://qwen4-35b-a3b-predictor.ai.svc.cluster.local/v1
+      api_key: "local"
+      drop_params: true
   - model_name: qwen3.5-4b
     model_info:
       max_input_tokens: 65536

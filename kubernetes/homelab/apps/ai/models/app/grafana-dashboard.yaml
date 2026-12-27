@@ -25,6 +25,8 @@ spec:
           "\(rate_sum($num)) / (\(rate_sum($den)) > 0)";
         def target($ref; $label; $expr):
           {refId: $ref, legendFormat: $label, expr: $expr, range: true};
+        def inference($metric):
+          "inference:\($metric){model_name=\"$model_name\"}";
         def latency($metric):
           [target("A"; "Average"; ratio($metric + "_sum"; $metric + "_count")),
            target("B"; "P50"; "histogram_quantile(0.5, sum by (le) (rate(vllm:\($metric)_bucket{model_name=\"$model_name\"}[5m])))"),
@@ -38,23 +40,28 @@ spec:
                       tooltip: {mode: "multi"}},
             targets: $targets
           };
+        (.templating.list[] | select(.name == "model_name")) |=
+          (.definition = "label_values(inference:requests_running, model_name)" | .query.query = .definition) |
         (.panels[] | select(.id == 301) | .datasource) as $ds |
         ([
           panel(151; "Generation Speed (tok/s)";
-            "Output tokens per second during decoding, excluding the first token, queueing, prefill and idle time.";
+            "Generated tokens per second of active decoding, as measured by each engine.";
             0; 8; 12; "suffix:tok/s";
-            [target("A"; "Decode"; ratio("inter_token_latency_seconds_count"; "inter_token_latency_seconds_sum"))]),
+            [target("A"; "Decode"; inference("decode_tokens_per_second:rate5m"))]),
           panel(152; "Prefill Speed (tok/s)";
             "New prompt tokens computed per second of prefill. Cached prefix tokens are excluded.";
             12; 8; 12; "suffix:tok/s";
-            [target("A"; "Prefill"; ratio("request_prefill_kv_computed_tokens_sum"; "request_prefill_time_seconds_sum"))]),
-          panel(153; "Time to First Token";
-            "Time from arrival at vLLM through queueing and prefill to the first token.";
-            0; 16; 8; "s"; latency("time_to_first_token_seconds")),
-          panel(154; "Queue Wait Time";
+            [target("A"; "Prefill"; inference("prefill_tokens_per_second:rate5m"))]),
+          panel(153; "Time to First Token (LiteLLM)";
+            "Streaming requests only. From LiteLLM's upstream call until the first token. Direct predictor calls bypass this measurement.";
+            0; 16; 8; "s";
+            [target("A"; "Average"; inference("ttft_seconds:mean5m")),
+             target("B"; "P50"; "histogram_quantile(0.5, \(inference("ttft_seconds_bucket:rate5m")))"),
+             target("C"; "P95"; inference("ttft_seconds:p95_5m"))]),
+          panel(154; "Queue Wait Time (vLLM)";
             "Time requests spend waiting for the vLLM scheduler before processing.";
             8; 16; 8; "s"; latency("request_queue_time_seconds")),
-          panel(155; "Average Context Length";
+          panel(155; "Average Context Length (vLLM)";
             "Mean input tokens per request, including cached prefixes and excluding generated tokens.";
             16; 16; 8; "suffix:tokens";
             [target("A"; "Input"; ratio("request_prompt_tokens_sum"; "request_prompt_tokens_count"))])
