@@ -104,7 +104,6 @@ Run `mise exec -- task l:lint` to check the repo.
 
 In VS Code or Cursor, install the recommended extensions and reload the window.
 The mise extension updates `PATH` and creates local tool links in `.vscode/mise-tools/`.
-If an extension starts before mise loads, quit the editor and launch it with `mise exec -- code .` or `mise exec -- cursor .`.
 
 For `browse-pvc` and `node-shell`, run `mise exec -- krew install browse-pvc node-shell` and add `${KREW_ROOT:-$HOME/.krew}/bin` to `PATH`.
 Container builds also require a running Docker engine and the Buildx plugin.
