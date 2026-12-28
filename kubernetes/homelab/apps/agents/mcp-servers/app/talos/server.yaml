@@ -4,6 +4,8 @@ kind: MCPServer
 metadata:
   name: talos-mcp
 spec:
+  extraAnnotations:
+    secret.reloader.stakater.com/reload: talos-mcp-credentials,talos-mcp-auth
   source:
     type: ContainerImage
     containerImage:
@@ -33,9 +35,7 @@ spec:
             secretName: talos-mcp-credentials
     env:
       - name: TALOSCONFIG
-        value: /etc/talos/talosconfig
-      - name: TALOS_CONTEXT
-        value: homelab
+        value: /etc/talos/config
       - name: TALOS_ENDPOINTS
         value: 192.168.8.20,192.168.8.24,192.168.8.22
       - name: TALOS_MCP_ALLOWED_NODES

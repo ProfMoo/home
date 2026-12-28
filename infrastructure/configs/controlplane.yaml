@@ -66,10 +66,13 @@ machine:
       enabled: true
       port: 7445
     kubernetesTalosAPIAccess:
+      # Verify agents-talos-reader admission enforcement before adding agents.
       allowedKubernetesNamespaces:
         - system-upgrade
+        - agents
       allowedRoles:
         - os:admin
+        - os:reader
       enabled: true
   # logging:
   #   destinations:

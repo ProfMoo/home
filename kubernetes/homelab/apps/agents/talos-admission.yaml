@@ -1,0 +1,32 @@
+---
+# Keep this guard independent of the MCP workload while Talos allows agents.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: agents-talos-reader
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["talos.dev"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["serviceaccounts"]
+        scope: Namespaced
+  matchConditions:
+    - name: agents-only
+      expression: request.namespace == 'agents'
+  validations:
+    - expression: |-
+        object.metadata.name == 'talos-mcp-credentials' &&
+        has(object.spec) && has(object.spec.roles) &&
+        object.spec.roles == ['os:reader']
+      message: Only talos-mcp-credentials with exactly the os:reader role is allowed in agents.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: agents-talos-reader
+spec:
+  policyName: agents-talos-reader
+  validationActions: [Deny]

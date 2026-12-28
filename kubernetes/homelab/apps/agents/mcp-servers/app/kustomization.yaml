@@ -9,10 +9,10 @@ resources:
   - ./prometheus
   - ./backend.yaml
   - ./http-route.yaml
-# Enable individually after registering their SOPS credentials.
-# components:
-#   - ./talos
-#   - ./proxmox
+components:
+  - ./talos
+  # Enable after registering the auditor credentials.
+  # - ./proxmox
 patches:
   - target:
       group: mcp.x-k8s.io
