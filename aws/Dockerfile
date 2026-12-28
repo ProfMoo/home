@@ -1,4 +1,4 @@
-FROM ghcr.io/opentofu/opentofu:1.13.13
+FROM ghcr.io/opentofu/opentofu:1.13.14
 
 WORKDIR /opentofu
 
