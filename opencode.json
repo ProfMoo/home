@@ -10,29 +10,6 @@
         "headers": {
           "x-api-key": "{file:~/.secrets/homelab-mcp-key}"
         }
-      },
-      "proxmox": {
-        "type": "local",
-        "command": [
-          "uvx",
-          "--from",
-          "git+https://github.com/ry-ops/proxmox-mcp-server.git@370442e5a0c2c37e96972a8edb0a3d5ee55abb96",
-          "proxmox-mcp-server"
-        ],
-        "environment": {
-          "PROXMOX_HOST": "192.168.1.64",
-          "PROXMOX_PORT": "8006",
-          "PROXMOX_USER": "{env:PROXMOX_USER}",
-          "PROXMOX_TOKEN_NAME": "{env:PROXMOX_TOKEN_NAME}",
-          "PROXMOX_TOKEN_VALUE": "{env:PROXMOX_TOKEN_VALUE}",
-          "PROXMOX_PASSWORD": "",
-          "PROXMOX_DOTENV": "0",
-          "PROXMOX_READ_ONLY": "true",
-          "PROXMOX_TLS_FINGERPRINT": "fb6212775766af73ea8994a3d32edce6e515dc50db5a2fa8ab7bb44c8ad67d98"
-        },
-        "timeout": {
-          "startup": 120000
-        }
       }
     }
   },
@@ -44,9 +21,6 @@
     { "action": "shell", "resource": "kustomize build *", "effect": "allow" },
     { "action": "homelab_grafana_*", "resource": "*", "effect": "allow" },
     { "action": "homelab_prometheus_*", "resource": "*", "effect": "allow" },
-    { "action": "proxmox_*", "resource": "*", "effect": "deny" },
-    { "action": "proxmox_get_*", "resource": "*", "effect": "allow" },
-    { "action": "proxmox_list_*", "resource": "*", "effect": "allow" },
     { "action": "homelab_proxmox_*", "resource": "*", "effect": "deny" },
     { "action": "homelab_proxmox_get_*", "resource": "*", "effect": "allow" },
     { "action": "homelab_proxmox_list_*", "resource": "*", "effect": "allow" },
