@@ -11,8 +11,7 @@ resources:
   - ./http-route.yaml
 components:
   - ./talos
-  # Enable after registering the auditor credentials.
-  # - ./proxmox
+  - ./proxmox
 patches:
   - target:
       group: mcp.x-k8s.io

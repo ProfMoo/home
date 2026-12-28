@@ -33,25 +33,6 @@
         "timeout": {
           "startup": 120000
         }
-      },
-      "talos": {
-        "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "talos-mcp@4.0.1"
-        ],
-        "environment": {
-          "TALOSCONFIG": "/Users/drmoo/.talos/config",
-          "TALOS_CONTEXT": "homelab",
-          "TALOS_ENDPOINTS": "192.168.8.20,192.168.8.24,192.168.8.22",
-          "TALOS_MCP_READ_ONLY": "true",
-          "TALOS_MCP_ALLOWED_NODES": "192.168.8.20,192.168.8.24,192.168.8.22,192.168.8.124,192.168.8.119,192.168.8.123",
-          "TALOS_MCP_ENABLE_INSECURE": "false"
-        },
-        "timeout": {
-          "startup": 120000
-        }
       }
     }
   },
@@ -66,22 +47,25 @@
     { "action": "proxmox_*", "resource": "*", "effect": "deny" },
     { "action": "proxmox_get_*", "resource": "*", "effect": "allow" },
     { "action": "proxmox_list_*", "resource": "*", "effect": "allow" },
-    { "action": "talos_*", "resource": "*", "effect": "deny" },
-    { "action": "talos_talos_resource_definitions", "resource": "*", "effect": "allow" },
-    { "action": "talos_talos_get", "resource": "*", "effect": "allow" },
-    { "action": "talos_talos_version", "resource": "*", "effect": "allow" },
-    { "action": "talos_talos_services", "resource": "*", "effect": "allow" },
-    { "action": "talos_talos_containers", "resource": "*", "effect": "allow" },
-    { "action": "talos_talos_processes", "resource": "*", "effect": "allow" },
-    { "action": "talos_talos_health", "resource": "*", "effect": "allow" },
-    { "action": "talos_talos_logs", "resource": "*", "effect": "allow" },
-    { "action": "talos_talos_dmesg", "resource": "*", "effect": "allow" },
-    { "action": "talos_talos_events", "resource": "*", "effect": "allow" },
-    { "action": "talos_talos_etcd", "resource": "*", "effect": "allow" },
-    { "action": "talos_talos_list_files", "resource": "*", "effect": "allow" },
-    { "action": "talos_talos_read_file", "resource": "*", "effect": "allow" },
-    { "action": "talos_talos_validate", "resource": "*", "effect": "allow" },
-    { "action": "talos_talos_meta_read", "resource": "*", "effect": "allow" },
+    { "action": "homelab_proxmox_*", "resource": "*", "effect": "deny" },
+    { "action": "homelab_proxmox_get_*", "resource": "*", "effect": "allow" },
+    { "action": "homelab_proxmox_list_*", "resource": "*", "effect": "allow" },
+    { "action": "homelab_talos_*", "resource": "*", "effect": "deny" },
+    { "action": "homelab_talos_talos_resource_definitions", "resource": "*", "effect": "allow" },
+    { "action": "homelab_talos_talos_get", "resource": "*", "effect": "allow" },
+    { "action": "homelab_talos_talos_version", "resource": "*", "effect": "allow" },
+    { "action": "homelab_talos_talos_services", "resource": "*", "effect": "allow" },
+    { "action": "homelab_talos_talos_containers", "resource": "*", "effect": "allow" },
+    { "action": "homelab_talos_talos_processes", "resource": "*", "effect": "allow" },
+    { "action": "homelab_talos_talos_health", "resource": "*", "effect": "allow" },
+    { "action": "homelab_talos_talos_logs", "resource": "*", "effect": "allow" },
+    { "action": "homelab_talos_talos_dmesg", "resource": "*", "effect": "allow" },
+    { "action": "homelab_talos_talos_events", "resource": "*", "effect": "allow" },
+    { "action": "homelab_talos_talos_etcd", "resource": "*", "effect": "allow" },
+    { "action": "homelab_talos_talos_list_files", "resource": "*", "effect": "allow" },
+    { "action": "homelab_talos_talos_read_file", "resource": "*", "effect": "allow" },
+    { "action": "homelab_talos_talos_validate", "resource": "*", "effect": "allow" },
+    { "action": "homelab_talos_talos_meta_read", "resource": "*", "effect": "allow" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
     { "action": "shell", "resource": "git diff *", "effect": "allow" },
     { "action": "shell", "resource": "git log *", "effect": "allow" },

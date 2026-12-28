@@ -4,6 +4,8 @@ kind: MCPServer
 metadata:
   name: proxmox-mcp
 spec:
+  extraAnnotations:
+    secret.reloader.stakater.com/reload: proxmox-mcp-credentials,proxmox-mcp-auth
   source:
     type: ContainerImage
     containerImage:

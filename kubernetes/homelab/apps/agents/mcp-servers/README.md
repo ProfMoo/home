@@ -7,7 +7,7 @@ The existing Cloudflare tunnel and Envoy route forward `https://mcp.drmoo.io/mcp
 ## Verify Before Switching Clients
 
 1. Check `kubectl -n agents get mcpservers,agentgatewaybackends,httproutes` and inspect conditions. An authenticated server can skip the operator's handshake check.
-2. Verify a request without an API key returns 401. With the laptop key supplied through a secret manager, initialize an MCP session and check `tools/list` for Kubernetes, Grafana, Prometheus and Talos. Exercise a read on each server.
+2. Verify a request without an API key returns 401. With the laptop key supplied through a secret manager, initialize an MCP session and check `tools/list` for Kubernetes, Grafana, Prometheus, Talos and Proxmox. Exercise a read on each server.
 3. Switch OpenCode to the remote endpoint only after these checks pass. Grafana uses the existing anonymous Viewer role, so some authenticated operations may be unavailable.
 
 ## Talos Rollout
@@ -27,9 +27,9 @@ Talos v1.13 shares one role list across allowed namespaces. Tuppr needs `os:admi
 
 The admission guard lives alongside the `agents` namespace so disabling the MCP component leaves enforcement intact. Remove `agents` from every control plane's allowlist before removing the guard.
 
-## Optional Proxmox Server
+## Proxmox Credentials
 
-Register a SOPS-encrypted `proxmox-mcp-credentials` Secret in `app/proxmox/kustomization.yaml` with `PROXMOX_USER`, `PROXMOX_TOKEN_NAME` and `PROXMOX_TOKEN_VALUE` for a dedicated auditor token. Verify the pinned TLS fingerprint before enabling `./proxmox` in `app/kustomization.yaml`. Generated HTTP bearer tokens are separate from infrastructure credentials.
+`infrastructure/users.tf` manages the `mcp@pve` auditor and its privilege-separated token. After rotation, refresh `app/proxmox/credentials.secret.sops.yaml` from the sensitive `proxmox_mcp_credentials` output. Pass only the token UUID as `PROXMOX_TOKEN_VALUE`. Encrypt before writing to disk. Reloader restarts the server when Flux updates the Secret. Verify the pinned TLS fingerprint after Proxmox certificate changes.
 
 ## Operator Upgrades
 

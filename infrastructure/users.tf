@@ -30,6 +30,6 @@ output "proxmox_mcp_credentials" {
   value = {
     PROXMOX_USER        = proxmox_virtual_environment_user.mcp.user_id
     PROXMOX_TOKEN_NAME  = proxmox_virtual_environment_user_token.mcp.token_name
-    PROXMOX_TOKEN_VALUE = proxmox_virtual_environment_user_token.mcp.value
+    PROXMOX_TOKEN_VALUE = trimprefix(proxmox_virtual_environment_user_token.mcp.value, "${proxmox_virtual_environment_user_token.mcp.id}=")
   }
 }
