@@ -8,9 +8,9 @@ resources:
   - ./vllm.yaml
   - ./llama-cpp.yaml
   # Select one 10 GiB predictor and match the health check in ../ks.yaml.
-  - ./qwen3-5-4b.yaml
+  # - ./qwen3-5-4b.yaml
   # - ./qwen3-8-27b.yaml
-  # - ./qwen4-35b-a3b.yaml
+  - ./qwen4-35b-a3b.yaml
   - ./pod-monitor.yaml
   - ./prometheus-rule.yaml
   - ./grafana-dashboard.yaml

@@ -37,6 +37,12 @@ spec:
         - qwen4-35b-a3b
         - --ctx-size
         - "65536"
+        - --cache-type-k
+        - q8_0
+        - --cache-type-v
+        - q8_0
+        - --flash-attn
+        - "on"
         - --parallel
         - "1"
         # Leave CPU headroom for cache transfers.
