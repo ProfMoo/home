@@ -36,7 +36,7 @@ spec:
         - --alias
         - qwen4-35b-a3b
         - --ctx-size
-        - "16384"
+        - "65536"
         - --parallel
         - "1"
         # Leave CPU headroom for cache transfers.

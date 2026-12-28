@@ -3,7 +3,8 @@
 model_list:
   - model_name: qwen4-35b-a3b
     model_info:
-      max_input_tokens: 12288
+      # Reserve 4096 tokens of the 65536-token context for generation.
+      max_input_tokens: 61440
       max_output_tokens: 4096
     litellm_params:
       model: openai/qwen4-35b-a3b
