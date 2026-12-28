@@ -132,7 +132,7 @@ spec:
         image:
           registry: docker.io
           repository: prompp/prompp
-          tag: 0.8.21
+          tag: 0.8.22
         externalUrl: httpse://prometheus.drmoo.io/
         securityContext:
           fsGroup: 64535
