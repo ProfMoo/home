@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "local/qwen3.5-4b",
+  "model": "local/qwen4-35b-a3b",
   "update": "disable",
   "instructions": ["/etc/opencode/AGENTS.md"],
   "policies": [
@@ -16,6 +16,16 @@
         "apiKey": "{file:/run/litellm/api-key}"
       },
       "models": {
+        "qwen4-35b-a3b": {
+          "name": "Qwen 4 35B A3B",
+          "capabilities": { "tools": true },
+          "limit": { "context": 65536, "output": 4096 }
+        },
+        "qwen4-35b-a3b-thinking": {
+          "name": "Qwen 4 35B A3B Thinking",
+          "capabilities": { "tools": true, "reasoning": { "supported": true } },
+          "limit": { "context": 65536, "output": 8192 }
+        },
         "qwen3.5-4b": {
           "name": "Qwen 3.5 4B",
           "capabilities": { "tools": true },

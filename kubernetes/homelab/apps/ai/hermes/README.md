@@ -21,10 +21,10 @@ kubectl -n ai exec -it deploy/hermes -- hermes chat
 Start a fresh session with local Qwen through LiteLLM:
 
 ```sh
-kubectl -n ai exec -it deploy/hermes -c app -- hermes chat --provider custom:litellm --model qwen3.5-4b
+kubectl -n ai exec -it deploy/hermes -c app -- hermes chat --provider custom:litellm --model qwen4-35b-a3b
 ```
 
-Use `/model` in an existing session to switch models. Qwen's 65,536-token window includes the system prompt, tool definitions, conversation and reply.
+Use `/model` in an existing session to switch between `qwen4-35b-a3b` (thinking off) and `qwen4-35b-a3b-thinking` (high reasoning effort). Both share one predictor and a 65,536-token context window per request. Allow 4,096 tokens for replies in fast mode or 8,192 for reasoning and replies in thinking mode.
 
 Start TUI in the pod:
 

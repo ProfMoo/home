@@ -13,6 +13,10 @@ providers:
     models:
       gpt-5.5: {}
       claude-opus-4.6: {}
+      qwen4-35b-a3b:
+        context_length: 65536
+      qwen4-35b-a3b-thinking:
+        context_length: 65536
       qwen3.5-4b:
         context_length: 65536
       qwen3.5-4b-thinking:

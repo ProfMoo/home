@@ -6,11 +6,31 @@ model_list:
       # Reserve 4096 tokens of the 65536-token context for generation.
       max_input_tokens: 61440
       max_output_tokens: 4096
+      supports_function_calling: true
     litellm_params:
       model: openai/qwen4-35b-a3b
       api_base: http://qwen4-35b-a3b-predictor.ai.svc.cluster.local/v1
       api_key: "local"
       drop_params: true
+      extra_body:
+        chat_template_kwargs:
+          enable_thinking: false
+  - model_name: qwen4-35b-a3b-thinking
+    model_info:
+      # Reasoning and the final answer share the 8192-token output budget.
+      max_input_tokens: 57344
+      max_output_tokens: 8192
+      supports_function_calling: true
+      supports_reasoning: true
+    litellm_params:
+      model: openai/qwen4-35b-a3b
+      api_base: http://qwen4-35b-a3b-predictor.ai.svc.cluster.local/v1
+      api_key: "local"
+      drop_params: true
+      extra_body:
+        reasoning_effort: high
+        chat_template_kwargs:
+          enable_thinking: true
   - model_name: qwen3.5-4b
     model_info:
       max_input_tokens: 65536
