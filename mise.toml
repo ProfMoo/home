@@ -1,6 +1,6 @@
 [tools]
 # Local checks and editor tools
-"aqua:jdx/mise" = "2026.12.21"
+"aqua:jdx/mise" = "2027.1.1"
 task = "3.55.0"
 pre-commit = "4.7.0"
 yamlfmt = "0.21.0"
