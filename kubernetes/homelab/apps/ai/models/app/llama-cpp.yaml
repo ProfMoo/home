@@ -9,7 +9,7 @@ spec:
       autoSelect: false
   containers:
     - name: kserve-container
-      image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:10d74142ccd8580406e68b1da47d449abec619627e80fb1cce10fc75734fdc3a
+      image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:de5c2dcda38090411bdb7d2ff4e2ec034353667b058a063df1484a4cbbe8001e
       args:
         - --host
         - 0.0.0.0
